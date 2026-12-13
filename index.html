@@ -17,6 +17,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <style>
         :root {
+            --sat: env(safe-area-inset-top, 0px);
             --bg-dark: #060608;
             --bg-card: #0e0e12;
             --accent: #e50914;
@@ -42,8 +43,8 @@
             top: 0;
             width: 100%;
             z-index: 100;
-            padding: 0 20px;
-            height: 62px;
+            padding: var(--sat) 20px 0;
+            height: calc(62px + var(--sat));
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -710,9 +711,9 @@
     .player-loading-title{position:relative;font-size:20px;font-weight:800;text-align:center;padding:0 24px}
     .player-loading-text{position:relative;font-size:12px;color:var(--text-secondary)}
 
-    .pl-handle{position:absolute;top:env(safe-area-inset-top,0px);left:50%;transform:translateX(-50%);z-index:8;width:64px;height:26px;border-radius:0 0 16px 16px;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;transition:opacity .3s}
+    .pl-handle{position:absolute;top:var(--sat);left:50%;transform:translateX(-50%);z-index:8;width:64px;height:26px;border-radius:0 0 16px 16px;background:rgba(255,255,255,.2);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;transition:opacity .3s}
     #player-modal.ui .pl-handle{opacity:0;pointer-events:none}
-    .pl-top{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 30px;background:linear-gradient(to bottom,rgba(0,0,0,.88),transparent);opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .3s,transform .3s,visibility .3s}
+    .pl-top{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sat)) 14px 30px;background:linear-gradient(to bottom,rgba(0,0,0,.88),transparent);opacity:0;visibility:hidden;transform:translateY(-8px);pointer-events:none;transition:opacity .3s,transform .3s,visibility .3s}
     #player-modal.ui .pl-top{opacity:1;visibility:visible;transform:none}
     .pl-top .pl-btn,.pl-top .player-server-switcher,.pl-top .pl-title{pointer-events:auto}
     .pl-actions{display:flex;align-items:center;gap:8px;margin-inline-start:auto}
@@ -780,7 +781,7 @@
     /* ══════════ DETAILS LUXE (Netflix-grade) ══════════ */
     #details-modal{overflow-anchor:none;background:var(--bg-dark);padding-bottom:80px;overscroll-behavior:contain}
     #details-modal::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 55% at 90% -5%,rgba(229,9,20,.16),transparent 60%),radial-gradient(90% 45% at 0% 45%,rgba(120,10,30,.12),transparent 70%)}
-    #details-modal .ios-back-btn{top:calc(14px + env(safe-area-inset-top,0px));right:14px;height:42px;padding:0 16px 0 12px;border-radius:999px;background:rgba(10,10,14,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.5)}
+    #details-modal .ios-back-btn{top:calc(14px + var(--sat));right:14px;height:42px;padding:0 16px 0 12px;border-radius:999px;background:rgba(10,10,14,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 24px rgba(0,0,0,.5)}
     #details-modal .ios-back-btn i{color:#fff}
     .dt-hero{position:relative;z-index:1;height:66vh;min-height:440px;max-height:660px;overflow:hidden;background-color:#000}
     .dt-bgimg{position:absolute;inset:-4%;background-size:cover;background-position:center 18%;animation:dtZoom 16s ease-out both;will-change:transform}
@@ -1126,7 +1127,7 @@
     .notif-panel-overlay.open { display: block; }
     .notif-panel {
         position: fixed;
-        top: 70px;
+        top: calc(70px + var(--sat));
         left: 16px;
         width: calc(100% - 32px);
         max-width: 380px;
@@ -1278,10 +1279,11 @@
     #details-modal{--tint:#1b1411;--tint2:#0a0807;background:var(--bg-dark);padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
     #details-modal::before{display:none!important}
     .dt-topbar{position:sticky;top:0;height:0;z-index:60}
-    .dt-backpill{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;height:42px;display:flex;align-items:center;gap:6px;padding:0 16px 0 13px;border-radius:22px;background:rgba(10,10,14,.55);border:1px solid rgba(229,9,20,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;font:700 13px 'Tajawal',sans-serif;cursor:pointer;direction:rtl;transition:transform .1s ease-out}
+    #list-page{padding-top:calc(96px + var(--sat)) !important}
+    .dt-backpill{position:absolute;top:calc(var(--sat) + 12px);right:14px;height:42px;display:flex;align-items:center;gap:6px;padding:0 16px 0 13px;border-radius:22px;background:rgba(10,10,14,.55);border:1px solid rgba(229,9,20,.4);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;font:700 13px 'Tajawal',sans-serif;cursor:pointer;direction:rtl;transition:transform .1s ease-out}
     .dt-backpill i{font-size:11px;color:var(--accent)}
     .dt-backpill:active{transform:scale(.93)}
-    .dt-sq{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:14px;width:42px;height:42px;padding:0;border-radius:12px;background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:transform .1s ease-out,background .2s,border-color .2s}
+    .dt-sq{position:absolute;top:calc(var(--sat) + 12px);left:14px;width:42px;height:42px;padding:0;border-radius:12px;background:rgba(10,10,14,.55);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:transform .1s ease-out,background .2s,border-color .2s}
     .dt-sq:active{transform:scale(.9)}
     .dt-heart .fa-heart.fas{display:none}
     .dt-heart.active{border-color:rgba(229,9,20,.6);background:rgba(229,9,20,.18);box-shadow:0 0 16px var(--accent-glow)}
@@ -1388,8 +1390,8 @@
     .pv-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
     .pv-slide{flex:0 0 100%;height:100%;scroll-snap-align:center;display:flex;align-items:center;justify-content:center}
     .pv-slide img{max-width:100%;max-height:100%;object-fit:contain}
-    .pv-close{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(10,10,14,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
-    .pv-count{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 22px);left:0;right:0;text-align:center;font:700 13px 'Tajawal',sans-serif;color:rgba(255,255,255,.8);pointer-events:none}
+    .pv-close{position:absolute;z-index:3;top:calc(var(--sat) + 12px);right:14px;width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(10,10,14,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .pv-count{position:absolute;z-index:3;top:calc(var(--sat) + 22px);left:0;right:0;text-align:center;font:700 13px 'Tajawal',sans-serif;color:rgba(255,255,255,.8);pointer-events:none}
     /* بوسترات وممثلين بنفس شكل الرئيسية */
     #details-modal .dt-poster{width:120px;border-radius:12px;border:1px solid rgba(255,255,255,.06);box-shadow:0 8px 20px rgba(0,0,0,.5)}
     #details-modal .dt-cast img{border:2px solid rgba(255,255,255,.1);box-shadow:none}
@@ -1529,7 +1531,7 @@
     .modal-ios-enter,.modal-ios-exit{backface-visibility:hidden}
 
     /* ══════════ Apple TV: بوستر كبير والمحتوى كله فوقه ══════════ */
-    #details-modal .dt-stage{display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--dt-h,84vh);padding:calc(env(safe-area-inset-top,0px) + 70px) 0 20px;background:var(--tint)}
+    #details-modal .dt-stage{display:flex;flex-direction:column;justify-content:flex-end;min-height:var(--dt-h,84vh);padding:calc(var(--sat) + 70px) 0 20px;background:var(--tint)}
     #details-modal .dt-cover{position:absolute;inset:0;height:auto;min-height:0;z-index:0}
     #details-modal .dt-cover img{object-position:50% 16%}
     #details-modal .dt-cover::after{background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 38%,rgba(0,0,0,.4) 58%,var(--tint) 100%)}
@@ -1550,6 +1552,72 @@
     #details-modal .dt-more{background:rgba(70,62,58,.92);box-shadow:-14px 0 12px 2px var(--tint)}
     #details-modal .dt-meta{margin-top:12px}
     #dt-ghost{contain:layout paint}
+
+    /* ══════ سرعة وسلاسة (نمط نتفلكس) ══════ */
+    #home-page:not(.hidden),#list-page:not(.hidden){animation:none!important}
+    .nav-bar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(10,10,14,.97)!important}
+    .top-header,.top-header.scrolled{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+    .top-header.scrolled{background:rgba(6,6,8,.98)!important}
+    html,body{touch-action:pan-x pan-y;overscroll-behavior-y:none}
+    .movie-card img,.dt-poster img{background:#14141a;transform:translateZ(0)}
+</style>
+
+
+<style id="poster-lighter-overrides">
+/* top header: much lighter so the poster shows through */
+.top-header{background:linear-gradient(to bottom,rgba(6,6,8,.55) 0%,rgba(6,6,8,.22) 60%,transparent 100%)!important}
+.top-header.scrolled{background:rgba(6,6,8,.97)!important}
+/* home hero poster */
+.hero-overlay{background:linear-gradient(to top,var(--bg-dark) 2%,rgba(6,6,8,.78) 24%,rgba(6,6,8,.18) 52%,rgba(0,0,0,.06) 100%)!important}
+.hero-overlay-side{background:linear-gradient(to right,rgba(6,6,8,.3) 0%,transparent 55%)!important}
+/* details poster */
+#details-modal .dt-cover::after{background:linear-gradient(180deg,rgba(0,0,0,.12) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 38%,rgba(0,0,0,.4) 58%,var(--tint) 100%)!important}
+@supports (color:color-mix(in srgb,red,blue)){
+#details-modal .dt-cover::after{background:linear-gradient(180deg,rgba(0,0,0,.12) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 36%,color-mix(in srgb,var(--tint) 55%,transparent) 58%,color-mix(in srgb,var(--tint) 92%,transparent) 80%,var(--tint) 100%)!important}
+}
+</style>
+<style id="continue-watching-css">
+/* brand name: light dark tint + tiny blur so it stands out over any poster */
+.brand-text-block{background:linear-gradient(135deg,rgba(229,9,20,.12),rgba(229,9,20,.05)),rgba(6,6,8,.55)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.brand-name{text-shadow:0 1px 6px rgba(0,0,0,.8)}
+</style>
+<style id="watch-line-css">
+.dt-wline{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.3);z-index:4;pointer-events:none;overflow:hidden;border-radius:0 0 12px 12px}
+.dt-wline i{display:block;height:100%;background:var(--accent)}
+/* notification bell: same tint as the brand name */
+.header-notif{background:rgba(6,6,8,.55)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border-color:rgba(255,255,255,.12)!important;color:rgba(255,255,255,.85)!important}
+</style>
+<style id="speed-overrides">
+#player-modal{will-change:auto!important}
+#player-modal.modal-ios-enter{animation:none!important}
+/* كل النوافذ: فتح وسدّ سريع وخفيف (transform/opacity فقط) */
+@keyframes aIn{from{transform:translate3d(0,3.5%,0)}to{transform:none}}
+@keyframes aOut{from{opacity:1}to{opacity:0}}
+.modal-ios-enter{animation:aIn .22s cubic-bezier(.16,1,.3,1) both!important;will-change:transform}
+.modal-ios-exit{animation:aOut .15s linear both!important;pointer-events:none}
+#player-modal.modal-ios-enter{animation:nfFade .2s ease-out both!important}
+#player-modal.modal-ios-exit{animation:aOut .15s linear both!important}
+/* بدون ظهور تدريجي أثناء السكرول (سبب الرمشة) */
+.rv,.rv.rv-go{opacity:1!important;transform:none!important;animation:none!important}
+/* نص البوستر الرئيسي بدون إعادة أنيميشن مع كل شريحة */
+.swiper-slide-active .hero-content>*{animation:none!important}
+/* التمويه (backdrop-filter) ثقيل: نشيله إلا من الاسم والجرس */
+*:not(.brand-text-block):not(.header-notif){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.movie-card{transition:transform .1s ease-out!important}
+</style>
+<style id="top-fade-blur">
+/* ══════ تمويه البار العلوي — تدرج ناعم فخم (smoothstep) ══════ */
+.top-header,.top-header.scrolled{background:none!important;border-bottom:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.top-header::before,.dt-topbar::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--fh);pointer-events:none;z-index:-1;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1.000) 0%,rgba(0,0,0,0.980) 8%,rgba(0,0,0,0.926) 17%,rgba(0,0,0,0.844) 25%,rgba(0,0,0,0.741) 33%,rgba(0,0,0,0.624) 42%,rgba(0,0,0,0.500) 50%,rgba(0,0,0,0.376) 58%,rgba(0,0,0,0.259) 67%,rgba(0,0,0,0.156) 75%,rgba(0,0,0,0.074) 83%,rgba(0,0,0,0.020) 92%,rgba(0,0,0,0.000) 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,1.000) 0%,rgba(0,0,0,0.980) 8%,rgba(0,0,0,0.926) 17%,rgba(0,0,0,0.844) 25%,rgba(0,0,0,0.741) 33%,rgba(0,0,0,0.624) 42%,rgba(0,0,0,0.500) 50%,rgba(0,0,0,0.376) 58%,rgba(0,0,0,0.259) 67%,rgba(0,0,0,0.156) 75%,rgba(0,0,0,0.074) 83%,rgba(0,0,0,0.020) 92%,rgba(0,0,0,0.000) 100%)}
+.top-header::after,.dt-topbar::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--fh);pointer-events:none;z-index:-1;background:linear-gradient(to bottom,rgba(6,6,8,0.940) 0%,rgba(6,6,8,0.922) 8%,rgba(6,6,8,0.870) 17%,rgba(6,6,8,0.793) 25%,rgba(6,6,8,0.696) 33%,rgba(6,6,8,0.586) 42%,rgba(6,6,8,0.470) 50%,rgba(6,6,8,0.354) 58%,rgba(6,6,8,0.244) 67%,rgba(6,6,8,0.147) 75%,rgba(6,6,8,0.070) 83%,rgba(6,6,8,0.018) 92%,rgba(6,6,8,0.000) 100%)}
+.top-header{--fh:calc(100% + 6px)}
+.top-header.scrolled{--fh:calc(100% + 14px)}
+.dt-topbar{--fh:calc(var(--sat) + 64px)}
+.dt-topbar::before{z-index:0}
+.dt-topbar::after{z-index:0}
+.dt-backpill,.dt-sq{z-index:1}
 </style>
 
 </head>
@@ -1874,7 +1942,7 @@
 
 <!-- PLAYER MODAL -->
 <div id="player-modal" class="modal-screen hidden">
-    <iframe id="player-frame" allowfullscreen allow="autoplay; encrypted-media; picture-in-picture; fullscreen;" referrerpolicy="no-referrer"></iframe>
+    <iframe id="player-frame" allowfullscreen webkitallowfullscreen mozallowfullscreen allow="autoplay *; encrypted-media *; picture-in-picture *; fullscreen *" referrerpolicy="no-referrer"></iframe>
 
     <div class="player-loading-screen" id="player-loading">
         <div class="player-loading-bg" id="player-loading-bg"></div>
@@ -1974,6 +2042,36 @@ window.alert = function(msg){
   t.style.cssText='position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:99999;background:rgba(20,2,8,.96);color:#fff;border:1px solid rgba(232,190,140,.35);padding:12px 18px;border-radius:14px;font:700 13px Tajawal,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6)';
   document.body.appendChild(t);setTimeout(function(){t.remove()},3000);
 };
+</script>
+<script>
+/* كاش لطلبات TMDB الثابتة (الصفحة الرئيسية/التصنيفات/المشابه): تفتح فوراً من التخزين وتتحدّث بالخلفية */
+(function () {
+    const _f = window.fetch.bind(window), mem = new Map();
+    const FRESH = 6 * 3600e3, MAXAGE = 24 * 3600e3, PFX = 'tmdbc2:';
+    const OK = /^https:\/\/api\.themoviedb\.org\/3\/(trending|discover|movie\/(popular|now_playing|top_rated|upcoming)|tv\/(popular|top_rated|on_the_air|airing_today)|(movie|tv)\/\d+\/recommendations)/;
+    const keyOf = u => PFX + u.replace(/([?&])api_key=[^&]*&?/, '$1');
+    function prune() { try { Object.keys(localStorage).forEach(k => { if (k.indexOf(PFX) === 0) localStorage.removeItem(k); }); } catch (e) {} }
+    window.fetch = function (input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        if (!OK.test(url) || (init && init.method && init.method !== 'GET')) return _f(input, init);
+        const k = keyOf(url), now = Date.now();
+        let hit = mem.get(k);
+        if (!hit) { try { const raw = localStorage.getItem(k); if (raw) { hit = JSON.parse(raw); mem.set(k, hit); } } catch (e) {} }
+        const net = () => _f(input, init).then(r => {
+            if (!r.ok) return r;
+            return r.clone().text().then(t => {
+                const rec = { t: Date.now(), b: t }; mem.set(k, rec);
+                if (t.length < 250000) { try { localStorage.setItem(k, JSON.stringify(rec)); } catch (e) { prune(); } }
+                return r;
+            });
+        });
+        if (hit && now - hit.t < MAXAGE) {
+            if (now - hit.t > FRESH) net().catch(() => {});
+            return Promise.resolve(new Response(hit.b, { status: 200, headers: { 'Content-Type': 'application/json' } }));
+        }
+        return net();
+    };
+})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js"></script>
 
@@ -2103,32 +2201,84 @@ window.alert = function(msg){
     }
 
     // تحديث التقدم كل 30 ثانية أثناء المشاهدة
+
+
+    // ===== خط التقدم تحت كل فيلم/مسلسل =====
+    function dtDecorateAll() {
+        let watched = [];
+        try { watched = JSON.parse(localStorage.getItem('alkabir_watched')) || []; } catch (e) {}
+        const prog = getProgress();
+        const pctOf = (id, type) => {
+            if (watched.some(x => x.id == id && (!x.type || x.type === type))) return 100;
+            const p = prog[type + '_' + id];
+            return (p && p.percent > 2) ? (p.percent >= 95 ? 100 : p.percent) : 0;
+        };
+        document.querySelectorAll('.movie-card').forEach(card => {
+            const m = (card.getAttribute('onclick') || '').match(/openMedia\(\s*'?(\d+)'?\s*,\s*'(movie|tv)'/);
+            if (!m) return;
+            const pct = pctOf(m[1], m[2]);
+            card.querySelectorAll('.watch-progress-bar').forEach(b => b.remove());
+            let line = card.querySelector('.dt-wline');
+            if (!pct) { if (line) line.remove(); return; }
+            if (!line) {
+                const img = card.querySelector('img'); if (!img) return;
+                let wrap = img.parentElement;
+                if (wrap === card) { wrap = document.createElement('div'); wrap.className = 'relative overflow-hidden rounded-xl'; card.insertBefore(wrap, img); wrap.appendChild(img); }
+                else if (getComputedStyle(wrap).position === 'static') wrap.style.position = 'relative';
+                line = document.createElement('div'); line.className = 'dt-wline'; line.innerHTML = '<i></i>';
+                wrap.appendChild(line);
+            }
+            const fill = line.firstChild;
+            if (fill.style.width !== pct + '%') fill.style.width = pct + '%';
+        });
+    }
+    (function () {
+        let t = null;
+        const run = () => { clearTimeout(t); t = setTimeout(() => { try { dtDecorateAll(); } catch (e) {} }, 150); };
+        new MutationObserver(muts => {
+            // نتجاهل تغييرات المشغّل (المؤقت يتحدث كل ثانية) حتى ما نثقل أثناء المشاهدة
+            for (const m of muts) {
+                const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+                if (el && el.closest && el.closest('#player-modal, #details-modal, #actor-modal, #notif-panel, #exit-toast')) continue;
+                run(); return;
+            }
+        }).observe(document.body, { childList: true, subtree: true });
+        document.addEventListener('visibilitychange', run);
+        const _cm = closeModal;
+        closeModal = function () { const r = _cm.apply(this, arguments); setTimeout(run, 400); return r; };
+        run();
+    })();
+
     let _progressInterval = null;
     function startProgressTracking(det, type) {
         stopProgressTracking();
         let elapsed = 0;
+        { const _pv = getItemProgress(det.id, type);
+          if (_pv && _pv.elapsed && (type === 'movie' || (_pv.season === _playerCurrentSeason && _pv.episode === _playerCurrentEpisode))) elapsed = _pv.elapsed; }
         _progressInterval = setInterval(() => {
-            elapsed += 30;
+            elapsed += 10;
             if (!det) return;
             const prog = {
                 id: det.id,
                 type,
                 title: det.title || det.name,
                 poster: det.poster_path,
+                backdrop: det.backdrop_path || null,
                 elapsed,
                 season: _playerCurrentSeason,
                 episode: _playerCurrentEpisode,
             };
             // تقدير التقدم: أفلام ~120 دق، مسلسلات ~45 دق
-            const total = type === 'movie' ? 7200 : 2700;
-            prog.percent = Math.min(Math.round((elapsed / total) * 100), 99);
+            const total = Math.max(60, (type === 'movie' ? (det.runtime || 120) : ((det.episode_run_time && det.episode_run_time[0]) || 45)) * 60);
+            prog.percent = Math.min(Math.round((elapsed / total) * 100), 100);
             if (type === 'tv') {
                 prog.label = 'م' + _playerCurrentSeason + ' ح' + _playerCurrentEpisode;
             }
             saveProgress(det.id, type, prog);
             // تحديث الكروت في الرئيسية
             refreshCardProgress(det.id, type, prog.percent, prog.label);
-        }, 30000);
+            try { dtDecorateAll(); } catch (e) {}
+        }, 10000);
     }
     function stopProgressTracking() {
         if (_progressInterval) { clearInterval(_progressInterval); _progressInterval = null; }
@@ -2441,10 +2591,10 @@ window.alert = function(msg){
         const wrapper = document.getElementById('hero-wrapper');
         wrapper.innerHTML = '';
         const heroItems = d.results.filter(m => m.backdrop_path).slice(0, 10);
-        heroItems.forEach(m => {
+        heroItems.forEach((m, _hi) => {
             const slide = document.createElement('div');
             slide.className = 'swiper-slide hero-slide';
-            slide.style.backgroundImage = "url('https://image.tmdb.org/t/p/w1280" + m.backdrop_path + "')";
+            { const _bgu = "url('https://image.tmdb.org/t/p/w1280" + m.backdrop_path + "')"; if (_hi === 0) slide.style.backgroundImage = _bgu; else slide.dataset.bg = _bgu; }
             const actualType = m.title ? 'movie' : 'tv';
             const year = (m.release_date || m.first_air_date || '').split('-')[0];
             const rating = m.vote_average ? m.vote_average.toFixed(1) : '';
@@ -2499,10 +2649,17 @@ window.alert = function(msg){
             }
         });
 
-        await loadRow('trending/all/day', 'top10-list', 'movie', true);
-        await loadRow('movie/popular', 'trending-movies-list', 'movie');
-        await loadRow('tv/popular', 'trending-series-list', 'tv');
-        await loadRow('movie/now_playing', 'popular-month-list', 'movie');
+        const _g1 = Promise.all([
+            loadRow('trending/all/day', 'top10-list', 'movie', true),
+            loadRow('movie/popular', 'trending-movies-list', 'movie'),
+            loadRow('tv/popular', 'trending-series-list', 'tv'),
+            loadRow('movie/now_playing', 'popular-month-list', 'movie'),
+            loadRow('movie/top_rated', 'top-movies-list', 'movie', false, true),
+            loadRow('tv/top_rated', 'top-series-list', 'tv', false, true)
+        ]);
+        // صور الهيرو الباقية بعد ما تخلص الصفوف الأولى حتى ما تزاحمها
+        const _applyHero = () => document.querySelectorAll('.hero-slide[data-bg]').forEach(el => { el.style.backgroundImage = el.dataset.bg; el.removeAttribute('data-bg'); });
+        _g1.then(_applyHero); setTimeout(_applyHero, 2500);
         await Promise.all([
             loadRow(PATHS.nfTv, 'nf-series-list', 'tv'),
             loadRow(PATHS.nfMovie, 'nf-movies-list', 'movie'),
@@ -2513,8 +2670,7 @@ window.alert = function(msg){
             loadRow(PATHS.romance, 'romance-movies-list', 'movie'),
             loadRow(PATHS.hindi, 'hindi-movies-list', 'movie')
         ]);
-        await loadRow('movie/top_rated', 'top-movies-list', 'movie', false, true);
-        await loadRow('tv/top_rated', 'top-series-list', 'tv', false, true);
+        await _g1;
 
         window.onscroll = function() {
             if (!document.getElementById('list-page').classList.contains('hidden') && currentViewMorePath) {
@@ -2547,7 +2703,7 @@ window.alert = function(msg){
                 '<div class="relative overflow-hidden rounded-xl">' +
                     (isTop10 ? '<div class="top-num">TOP ' + String(i+1).padStart(2,'0') + '</div>' : '') +
                     (isTop250 ? '<div class="absolute top-2 left-2 bg-black/80 backdrop-blur-sm text-yellow-500 font-black text-[10px] px-2 py-0.5 rounded-md border border-yellow-500/20">#' + (i+1) + '</div>' : '') +
-                    '<img src="https://image.tmdb.org/t/p/w342' + m.poster_path + '" loading="' + (i < 6 ? 'eager' : 'lazy') + '" decoding="async">' +
+                    '<img src="https://image.tmdb.org/t/p/w342' + m.poster_path + '" loading="' + ((i < 6 && (elementId === 'top10-list' || elementId === 'trending-movies-list')) ? 'eager' : 'lazy') + '" decoding="async"' + (elementId === 'top10-list' && i < 4 ? ' fetchpriority="high"' : '') + '>' +
                     (prog && prog.percent > 2 ? '<div class="watch-progress-bar"><div class="watch-progress-fill" style="width:' + prog.percent + '%"></div></div>' : '') +
                     (prog && prog.label ? '<div class="watch-resume-badge">' + prog.label + '</div>' : '') +
                 '</div>' +
@@ -2808,13 +2964,23 @@ window.alert = function(msg){
         const open = d.classList.toggle('open');
         more.textContent = open ? 'أقل' : 'المزيد';
     }
+    const _simCache = new Map(), _logoByKey = new Map(), _epCache = new Map();
     async function loadSimilar(id, type) {
         const box = document.getElementById('m-similar'), sec = document.getElementById('similar-section');
         if (!box || !sec) return;
+        const my = window._openTok, key = type + ':' + id;
         box.innerHTML = ''; sec.classList.add('hidden');
         try {
-            const r = await fetch('https://api.themoviedb.org/3/' + type + '/' + id + '/recommendations?api_key=' + API_KEY + '&language=ar-SA').then(x => x.json());
-            const list = (r.results || []).filter(m => m.poster_path).slice(0, 14);
+            let list = _simCache.get(key);
+            if (!list) { const _md = _mediaData.get(key); if (_md && _md.recommendations && _md.recommendations.results) { list = _md.recommendations.results.filter(m => m.poster_path).slice(0, 14); _simCache.set(key, list); } }
+            if (!list) {
+                const r = await fetch('https://api.themoviedb.org/3/' + type + '/' + id + '/recommendations?api_key=' + API_KEY + '&language=ar-SA').then(x => x.json());
+                list = (r.results || []).filter(m => m.poster_path).slice(0, 14);
+                _simCache.set(key, list);
+                if (_simCache.size > 60) _simCache.delete(_simCache.keys().next().value);
+            }
+            if (my !== window._openTok) return;   // انتقل لعمل ثاني بالأثناء
+            box.innerHTML = '';
             list.forEach(m => {
                 const d = document.createElement('div');
                 d.className = 'dt-poster';
@@ -2823,14 +2989,28 @@ window.alert = function(msg){
                 box.appendChild(d);
             });
             if (list.length) sec.classList.remove('hidden');
+            dtApplyBack(); requestAnimationFrame(dtApplyBack); setTimeout(dtApplyBack, 150);
         } catch (e) {}
     }
 
+    // حفظ/استرجاع مكان سحب القوائم الأفقية (أعمال مشابهة، الممثلين...) عند الرجوع
+    function dtRowsX() {
+        const o = {};
+        ['m-actors', 'm-similar', 'm-trailers', 'm-bonus', 'm-photos'].forEach(id => { const el = document.getElementById(id); if (el) o[id] = el.scrollLeft; });
+        return o;
+    }
+    function dtApplyBack() {
+        if (!(window._dtBackUntil > performance.now())) return;
+        const m = document.getElementById('details-modal'); if (!m) return;
+        const x = window._dtRestoreX || {};
+        Object.keys(x).forEach(k => { const el = document.getElementById(k); if (el) el.scrollLeft = x[k]; });
+        if (window._dtBackY != null) m.scrollTop = window._dtBackY;
+    }
     function dtResetScroll() {
         const m = document.getElementById('details-modal');
         if (!m) return;
         const rows = () => m.querySelectorAll('#m-actors, #m-similar, #m-trailers, #m-bonus, #m-photos');
-        const go = () => { const y = window._dtRestore || 0; m.scrollTop = y; rows().forEach(r => { r.scrollLeft = 0; }); };
+        const go = () => { const y = window._dtRestore || 0; m.scrollTop = y; const bx = window._dtRestoreX || {}; rows().forEach(r => { r.scrollLeft = bx[r.id] || 0; }); };
         go(); requestAnimationFrame(go); setTimeout(go, 120); setTimeout(go, 500);
     }
     // ── كاش + طلب واحد بدل ثلاثة + تحميل مسبق عند اللمس ──
@@ -2854,7 +3034,7 @@ window.alert = function(msg){
     function dtFetchMedia(id, type) {
         const key = type + ':' + id;
         if (_mediaCache.has(key)) return _mediaCache.get(key);
-        const pr = fetch('https://api.themoviedb.org/3/' + type + '/' + id + '?api_key=' + API_KEY + '&language=ar-SA&append_to_response=videos,credits,images&include_video_language=en,ar,null&include_image_language=ar,en,null')
+        const pr = fetch('https://api.themoviedb.org/3/' + type + '/' + id + '?api_key=' + API_KEY + '&language=ar-SA&append_to_response=videos,credits,images,recommendations&include_video_language=en,ar,null&include_image_language=ar,en,null')
             .then(r => r.json())
             .then(det => { _mediaDone.add(key); _mediaData.set(key, det); dtPreloadImg(det.backdrop_path || det.poster_path); return { det: det, vid: det.videos || { results: [] }, crd: det.credits || { cast: [] } }; });
         pr.catch(() => _mediaCache.delete(key));
@@ -2906,12 +3086,20 @@ window.alert = function(msg){
             if (t.img) { hero.src = dtBestSrc(t.img); hero.style.opacity = '1'; }
             else { hero.removeAttribute('src'); hero.style.opacity = '0'; }
         }
-        $('details-modal').classList.remove('has-logo');
-        $('m-logo').removeAttribute('src');
+        const _lc0 = window._dtBackLoad && _logoByKey.get(type0 + ':' + id0);   // رجوع: نخلي الشعار ظاهر بدون ما يختفي
+        if (_lc0) {
+            if ($('m-logo').getAttribute('src') !== _lc0.src) $('m-logo').src = _lc0.src;
+            $('details-modal').classList.toggle('logo-white', !!_lc0.white);
+            $('details-modal').classList.add('has-logo');
+        } else {
+            $('details-modal').classList.remove('has-logo');
+            $('m-logo').removeAttribute('src');
+        }
         ['trailers-section', 'bonus-section', 'photos-section'].forEach(i => $(i).classList.add('hidden'));
         $('m-trailers').innerHTML = ''; $('m-bonus').innerHTML = ''; $('m-photos').innerHTML = '';
         dtStopAllInline();
-        $('details-modal').classList.add('dt-wait', 'dt-titlewait');
+        $('details-modal').classList.add('dt-wait');
+        if (!_lc0) $('details-modal').classList.add('dt-titlewait');
     }
 
     window._openTok = 0;
@@ -2978,7 +3166,7 @@ window.alert = function(msg){
     function dtZoomFinish(tap, tok, D) {
         const pm = ((tap.img || '').match(/\/t\/p\/w\d+(\/[^?]+)/) || [])[1];
         const parts = pm ? [dtHi(pm), new Promise(r => dtTintCompute(pm, r))] : [];
-        Promise.race([Promise.all(parts), new Promise(r => setTimeout(r, 420))]).then(async () => {
+        Promise.race([Promise.all(parts), new Promise(r => setTimeout(r, 260))]).then(async () => {
             if (tok !== window._openTok) return;
             const hero = document.getElementById('m-bgimg');
             if (pm && _hiReady.has(pm) && hero) {
@@ -2986,7 +3174,7 @@ window.alert = function(msg){
                 if (hero.getAttribute('src') !== u) { hero.src = u; hero.style.opacity = '1'; try { if (hero.decode) await hero.decode(); } catch (e) {} }
             }
             if (tok !== window._openTok) return;
-            dtGhostFade(Math.max(0, D * 0.65 - (performance.now() - (window._dtGhostT0 || 0))), 150);
+            dtGhostFade(Math.max(0, D * 0.6 - (performance.now() - (window._dtGhostT0 || 0))), 110);
         });
     }
     function dtFadeIn(dm, D) {
@@ -3007,7 +3195,7 @@ window.alert = function(msg){
         const r = src.el.getBoundingClientRect();
         if (r.width < 30 || r.bottom < 40 || r.top > window.innerHeight - 40 || r.right < 0 || r.left > window.innerWidth) return false;
         dtKillGhost();
-        const g = dtZoomGeom(r), D = 300;
+        const g = dtZoomGeom(r), D = 210;
         const o = dtMakeGhost(hero.currentSrc || hero.src, g), gh = o.gh, im = o.im;
         const st0 = 'translate3d(' + g.x + 'px,' + g.y + 'px,0) scale(' + (1 / g.S) + ')';
         const en = 'translate3d(' + g.tx + 'px,' + g.ty + 'px,0) scale(1)';
@@ -3039,12 +3227,13 @@ window.alert = function(msg){
     async function openMedia(id, type, isBack) {
         if (window._dtCloseFinish) window._dtCloseFinish();
         const tok = ++window._openTok;
+        if (!isBack) { window._dtBackUntil = 0; window._dtBackY = null; window._dtRestoreX = null; window._dtRestore = 0; }
         const dm = document.getElementById('details-modal');
         const visible = !dm.classList.contains('hidden') && !dm.classList.contains('modal-ios-exit');
         const _amod = document.getElementById('actor-modal');
         const _fromActor = !!(_amod && !_amod.classList.contains('hidden'));
         if (!isBack) {
-            if (visible && window._dtCur && !(window._dtCur.id == id && window._dtCur.type == type)) window._dtStack.push({ id: window._dtCur.id, type: window._dtCur.type, y: dm.scrollTop, fromActor: _fromActor, zs: window._zoomSrc });
+            if (visible && window._dtCur && !(window._dtCur.id == id && window._dtCur.type == type)) window._dtStack.push({ id: window._dtCur.id, type: window._dtCur.type, y: dm.scrollTop, rx: dtRowsX(), fromActor: _fromActor, zs: window._zoomSrc });
             else if (!visible) window._dtStack = [];
         }
         window._dtCur = { id: id, type: type };
@@ -3060,11 +3249,11 @@ window.alert = function(msg){
         const mode = (_fromActor && visible) ? 'actor' : (visible ? 'chain' : 'fresh');
 
         if (zoom) {
-            const D = 320;
+            const D = 230;
             window._dtOpenAt = performance.now() + 40;
             dtZoomOpen(tap.img, rect, D);
             // نبدأ حركة البوستر أولاً، وبعدها نجهّز الصفحة تحته (حتى ما يتأخر أول إطار)
-            if (mode === 'chain') await new Promise(r => setTimeout(r, D * 0.5));
+            if (mode === 'chain') await new Promise(r => setTimeout(r, D * 0.3));
             else await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
             if (tok !== window._openTok) return;
             if (mode === 'actor') {
@@ -3103,6 +3292,7 @@ window.alert = function(msg){
     }
 
     async function dtLoadMedia(id, type, tok) {
+        const _bk = window._dtBackLoad; window._dtBackLoad = false;
         const { det, vid, crd } = await dtFetchMedia(id, type);
         if (tok !== window._openTok) return;   // المستخدم فتح شيئاً آخر بالأثناء
         requestAnimationFrame(() => document.getElementById('details-modal').classList.remove('dt-wait'));
@@ -3121,9 +3311,15 @@ window.alert = function(msg){
         const reveal = () => { if (tok === window._openTok) dmod.classList.remove('dt-titlewait'); };
         if (!lg) requestAnimationFrame(reveal);
         else setTimeout(reveal, 900);
-        if (lg) {
+        const _lc = _logoByKey.get(type + ':' + id);
+        if (lg && _lc) {
+            const lim = document.getElementById('m-logo');
+            if (lim.getAttribute('src') !== _lc.src) lim.src = _lc.src;
+            dmod.classList.toggle('logo-white', !!_lc.white); dmod.classList.add('has-logo');
+            requestAnimationFrame(reveal);
+        } else if (lg) {
             const lu = 'https://image.tmdb.org/t/p/w500' + lg.file_path;
-            const show = white => { if (tok !== window._openTok) return; document.getElementById('m-logo').src = lu; dmod.classList.toggle('logo-white', !!white); dmod.classList.add('has-logo'); requestAnimationFrame(reveal); };
+            const show = white => { if (tok !== window._openTok) return; _logoByKey.set(type + ':' + id, { src: lu, white: !!white }); document.getElementById('m-logo').src = lu; dmod.classList.toggle('logo-white', !!white); dmod.classList.add('has-logo'); requestAnimationFrame(reveal); };
             const li = new Image();
             li.crossOrigin = 'anonymous';
             li.onload = () => {
@@ -3133,8 +3329,8 @@ window.alert = function(msg){
                     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
                     const cx = cv.getContext('2d'); cx.drawImage(li, 0, 0, W, H);
                     const img = cx.getImageData(0, 0, W, H), px = img.data;
-                    let sum = 0, n = 0, clear = 0, tot = 0;
-                    for (let i = 0; i < px.length; i += 16) { tot++; if (px[i + 3] < 40) clear++; else { sum += (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255; n++; } }
+                    let sum = 0, n = 0, clear = 0, tot = 0, col = 0;
+                    for (let i = 0; i < px.length; i += 16) { tot++; if (px[i + 3] < 40) clear++; else { sum += (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255; n++; const _mx = Math.max(px[i], px[i + 1], px[i + 2]), _mn = Math.min(px[i], px[i + 1], px[i + 2]); if (_mx > 60 && (_mx - _mn) / _mx > 0.45) col++; } }
                     const lum = (x, y) => { const k = (y * W + x) * 4; return px[k + 3] < 200 ? -1 : (0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]) / 255; };
                     const corners = [lum(1, 1), lum(W - 2, 1), lum(1, H - 2), lum(W - 2, H - 2)];
                     const opaque = clear / tot < 0.05 && corners.every(v => v >= 0);
@@ -3147,10 +3343,10 @@ window.alert = function(msg){
                         for (let i = 0; i < px.length; i += 4) { const mn = Math.min(px[i], px[i + 1], px[i + 2]); const al = 255 - mn; if (al < 8) { px[i + 3] = 0; } else { for (let c = 0; c < 3; c++) px[i + c] = Math.max(0, Math.min(255, (px[i + c] - mn) * 255 / al)); px[i + 3] = al; } }
                         cx.putImageData(img, 0, 0); src = cv.toDataURL('image/png');
                     } else if (!opaque) {
-                        white = n > 0 && (sum / n) < 0.55;   // شعار شفاف غامق -> أبيض
+                        white = n > 0 && (sum / n) < 0.55 && (col / n) < 0.12;   // شعار شفاف غامق وبدون ألوان -> أبيض (الملوّن يبقى بألوانه)
                     }
                 } catch (e) {}
-                if (src && tok === window._openTok) { document.getElementById('m-logo').src = src; dmod.classList.remove('logo-white'); dmod.classList.add('has-logo'); requestAnimationFrame(reveal); }
+                if (src && tok === window._openTok) { _logoByKey.set(type + ':' + id, { src: src, white: false }); document.getElementById('m-logo').src = src; dmod.classList.remove('logo-white'); dmod.classList.add('has-logo'); requestAnimationFrame(reveal); }
                 else show(white);
             };
             li.onerror = () => { const l2 = new Image(); l2.onload = () => show(false); l2.onerror = reveal; l2.src = lu; };
@@ -3171,7 +3367,7 @@ window.alert = function(msg){
         setupListButton('alkabir_watched', 'btn-watched-toggle', det, type);
 
         // نعبّي الأقسام الثقيلة بعد ما تخلص حركة الفتح حتى ما تتقطع
-        { const wait = 340 - (performance.now() - (window._dtOpenAt || 0)); if (wait > 0) await new Promise(r => setTimeout(r, wait)); if (tok !== window._openTok) return; }
+        { const wait = 110 - (performance.now() - (window._dtOpenAt || 0)); if (!_bk && wait > 0) await new Promise(r => setTimeout(r, wait)); if (tok !== window._openTok) return; }
         const yt = (vid.results || []).filter(v => v.site === 'YouTube');
         const isTr = v => v.type === 'Trailer' || v.type === 'Teaser';
         dtFillVideos('m-trailers', 'trailers-section', yt.filter(isTr).slice(0, 6), det, type);
@@ -3252,8 +3448,13 @@ window.alert = function(msg){
 
     async function loadEpisodes(detObj, tvId, seasonNum) {
         const container = document.getElementById('episodes-list');
-        const r = await fetch('https://api.themoviedb.org/3/tv/' + tvId + '/season/' + seasonNum + '?api_key=' + API_KEY + '&language=ar-SA');
-        const d = await r.json();
+        const _ek = tvId + ':' + seasonNum;
+        let d = _epCache.get(_ek);
+        if (!d) {
+            const r = await fetch('https://api.themoviedb.org/3/tv/' + tvId + '/season/' + seasonNum + '?api_key=' + API_KEY + '&language=ar-SA');
+            d = await r.json();
+            _epCache.set(_ek, d);
+        }
         container.innerHTML = '';
         container.scrollLeft = 0;
         window._dtEpCtx = { tvId: tvId, season: seasonNum };
@@ -3315,7 +3516,6 @@ window.alert = function(msg){
     }
     // منع الزوم نهائياً (قرص أو ضغطتين)
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
-    document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
     function playEpisode(detObj, tvId, seasonNum, episodeNum) {
         window._forceSE = [seasonNum, episodeNum];
@@ -3323,31 +3523,42 @@ window.alert = function(msg){
         processPlayback(getEmbedUrl('tv', tvId, seasonNum, episodeNum), 'حلقة ' + episodeNum + ' - موسم ' + seasonNum, detObj, 'tv');
     }
 
+    const _actorCache = new Map();
+    window._actorTok = 0;
     async function openActor(id, name) {
+        const am = document.getElementById('actor-modal');
+        const box = document.getElementById('a-works');
+        const my = ++window._actorTok;
         document.getElementById('a-name').innerText = name;
-        document.getElementById('a-works').innerHTML = '';
+        am.scrollTop = 0; am._sy = 0;
+        const cached = _actorCache.get(id);
+        box.innerHTML = cached || Array(6).fill('<div class="sk" style="height:208px;margin:0;border-radius:12px"></div>').join('');
         openModalWithAnim('actor-modal');
-        const r = await fetch('https://api.themoviedb.org/3/person/' + id + '/combined_credits?api_key=' + API_KEY + '&language=ar-SA');
-        const d = await r.json();
-        const BAD_GENRES = [10767, 10763, 10764, 10762]; // حوارات، أخبار، تلفزيون واقع، أطفال
-        const seen = new Set();
-        const works = (d.cast || []).filter(w => {
-            if (!w.poster_path || seen.has(w.media_type + w.id)) return false;
-            seen.add(w.media_type + w.id);
-            const ch = (w.character || '').toLowerCase();
-            if (/\b(self|himself|herself|themselves|host|guest|presenter|narrator)\b/.test(ch)) return false;
-            if ((w.genre_ids || []).some(g => BAD_GENRES.indexOf(g) !== -1)) return false;
-            if (!ch.trim()) return false;
-            return true;
-        }).sort((a, b) => ((b.vote_count || 0) * 2 + (b.popularity || 0)) - ((a.vote_count || 0) * 2 + (a.popularity || 0))).slice(0, 40);
-        const container = document.getElementById('a-works');
-        container.innerHTML = works.map(w => {
-            const mediaType = w.media_type || (w.title ? 'movie' : 'tv');
-            return '<div class="cursor-pointer movie-card w-full" onclick="openMedia(' + w.id + ', \'' + mediaType + '\')">' +
-                '<img src="https://image.tmdb.org/t/p/w342' + w.poster_path + '" class="rounded-xl h-52 w-full object-cover">' +
-                '<p class="text-xs font-bold mt-2 truncate text-right">' + (w.title || w.name) + '</p>' +
-            '</div>';
-        }).join('');
+        if (cached) return;
+        try {
+            const r = await fetch('https://api.themoviedb.org/3/person/' + id + '/combined_credits?api_key=' + API_KEY + '&language=ar-SA');
+            const d = await r.json();
+            const BAD_GENRES = [10767, 10763, 10764, 10762];
+            const seen = new Set();
+            const works = (d.cast || []).filter(w => {
+                if (!w.poster_path || seen.has(w.media_type + w.id)) return false;
+                seen.add(w.media_type + w.id);
+                const ch = (w.character || '').toLowerCase();
+                if (/\b(self|himself|herself|themselves|host|guest|presenter|narrator)\b/.test(ch)) return false;
+                if ((w.genre_ids || []).some(g => BAD_GENRES.indexOf(g) !== -1)) return false;
+                if (!ch.trim()) return false;
+                return true;
+            }).sort((a, b) => ((b.vote_count || 0) * 2 + (b.popularity || 0)) - ((a.vote_count || 0) * 2 + (a.popularity || 0))).slice(0, 40);
+            const html = works.map(w => {
+                const mediaType = w.media_type || (w.title ? 'movie' : 'tv');
+                return '<div class="cursor-pointer movie-card w-full" onclick="openMedia(' + w.id + ', \'' + mediaType + '\')">' +
+                    '<img src="https://image.tmdb.org/t/p/w342' + w.poster_path + '" class="rounded-xl h-52 w-full object-cover">' +
+                    '<p class="text-xs font-bold mt-2 truncate text-right">' + (w.title || w.name) + '</p>' +
+                '</div>';
+            }).join('');
+            _actorCache.set(id, html);
+            if (my === window._actorTok) box.innerHTML = html;
+        } catch (e) { if (my === window._actorTok) box.innerHTML = ''; }
     }
 
     function setupListButton(key, id, item, type) {
@@ -3473,6 +3684,8 @@ window.alert = function(msg){
             if (window._dtStack && window._dtStack.length) {
                 const prev = window._dtStack.pop();
                 window._dtRestore = prev.y || 0;
+                window._dtRestoreX = prev.rx || null; window._dtBackY = prev.y || 0; window._dtBackUntil = performance.now() + 5000;
+                window._dtBackLoad = true;
                 window._zoomSrc = prev.zs || null;
                 if (prev.fromActor) {
                     // نظهر صفحة الفنان تحت، ثم نغلق التفاصيل بحركة سلسة، ثم نرجّع العمل السابق بصمت تحتها
@@ -3488,11 +3701,12 @@ window.alert = function(msg){
                         dm.classList.remove('modal-ios-enter');
                         dm.style.zIndex = 5002; am.style.zIndex = 5003;
                         window._dtRestore = 0;
-                    }, 290);
+                    }, 190);
                     return;
                 }
                 openMedia(prev.id, prev.type, true);
                 setTimeout(() => { window._dtRestore = 0; }, 900);
+                setTimeout(() => { window._dtRestoreX = null; window._dtBackY = null; }, 5200);
                 return;
             }
             if (dtTryZoomClose()) return;   // البوستر يرجع لمكانه مثل Apple TV
@@ -3506,7 +3720,7 @@ window.alert = function(msg){
             el.classList.add('hidden');
             el.classList.remove('modal-ios-exit');
             if (!document.querySelector('.modal-screen:not(.hidden)')) document.body.style.overflow = 'auto';
-        }, 270);
+        }, 170);
         if (id === 'details-modal') {
             setTimeout(dtResetScroll, 300);
             try { sessionStorage.removeItem('alkabir_open_media'); } catch (e) {}
@@ -3516,9 +3730,10 @@ window.alert = function(msg){
             const _pf = document.getElementById('player-frame'); if (_pf) _pf.onload = null;
             try { sessionStorage.removeItem('alkabir_open_player'); } catch (e) {}
             if (document.fullscreenElement) document.exitFullscreen();
-            document.getElementById('player-frame').src = 'about:blank';
+            plNav(document.getElementById('player-frame'), 'about:blank');
             stopSessionTimer();
             stopProgressTracking();
+            setTimeout(() => { try { dtDecorateAll(); } catch (e) {} }, 300);
         }
     }
 
@@ -3533,11 +3748,12 @@ window.alert = function(msg){
         document.getElementById('header-back-btn').style.display = 'none';
         document.querySelector('.nav-bar').style.display = 'flex';
         currentViewMorePath = '';
-        // رجوع لنفس مكان الرئيسية + إصلاح الشاشة السوداء للهيرو
+        // كل شي بنفس الإطار: نرجّع المكان ونحدّث الهيرو قبل أول رسم (بدون fade ولا قفزات)
         const y = window._homeScrollY || 0;
         window.scrollTo(0, y);
+        dtRefreshHero();
         requestAnimationFrame(() => { window.scrollTo(0, y); dtRefreshHero(); });
-        setTimeout(() => { window.scrollTo(0, y); dtRefreshHero(); }, 140);
+        setTimeout(dtRefreshHero, 140);
     }
 
     /* ══════════════════════════════
@@ -3797,6 +4013,11 @@ window.alert = function(msg){
     }
 
     // تحميل رابط داخل المشغّل بأمان: يلغي أي تحميل سابق ولا يترك شاشة التحميل عالقة
+    // location.replace بدل src حتى ما يضيف سجل تنقل (يخلّي زر الرجوع يسحب المشغل مو الصفحة اللي بداخله)
+    function plNav(frame, url) {
+        try { frame.contentWindow.location.replace(url); }
+        catch (e) { frame.src = url; }
+    }
     function plLoadFrame(url) {
         const frame = document.getElementById('player-frame');
         if (!frame) return;
@@ -3804,11 +4025,11 @@ window.alert = function(msg){
         clearTimeout(window._plFallback);
         showPlayerLoader();
         frame.onload = null;
-        frame.src = 'about:blank';
+        plNav(frame, 'about:blank');
         setTimeout(() => {
             if (tok !== window._playTok) return;   // تم طلب تحميل أحدث
             frame.onload = () => { clearTimeout(window._plFallback); frame.onload = null; hidePlayerLoader(); startSessionTimer(); };
-            frame.src = url;
+            plNav(frame, url);
             window._plFallback = setTimeout(() => { hidePlayerLoader(); startSessionTimer(); }, 10000);
         }, 60);
     }
@@ -3890,6 +4111,7 @@ window.alert = function(msg){
 
     // ── ظهور سلس للبطاقات (IntersectionObserver خفيف، بدون أي قياس للتخطيط أثناء التمرير) ──
     (function () {
+        return;   // معطّل: ظهور البطاقات يصير مباشرة بدون إخفاء ثم fade
         if (!('IntersectionObserver' in window)) return;
         const SEL = '.movie-card';
         const io = new IntersectionObserver(function (entries) {
@@ -3969,6 +4191,174 @@ window.alert = function(msg){
         };
         Promise.resolve(init()).then(restore, restore);
     };
+</script>
+
+<script>
+/* ══════ ملء الشاشة: مسافة آمنة من الأعلى (الكاميرا / شريط الحالة) ══════ */
+(function () {
+    const root = document.documentElement;
+    function measure() {
+        const p = document.createElement('div');
+        p.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px)';
+        document.body.appendChild(p);
+        const v = parseFloat(getComputedStyle(p).paddingTop) || 0;
+        p.remove();
+        return v;
+    }
+    function apply() {
+        let v = (typeof window.__SAFE_TOP === 'number') ? window.__SAFE_TOP : measure();   // __SAFE_TOP: اختياري من كود الأندرويد (بوحدة dp)
+        if (!v && /Android/i.test(navigator.userAgent) && innerHeight > innerWidth && Math.abs(screen.height - innerHeight) < 6) v = 32;
+        root.style.setProperty('--sat', v + 'px');
+    }
+    apply();
+    addEventListener('resize', apply);
+    addEventListener('orientationchange', () => setTimeout(apply, 300));
+    window.setSafeTop = function (px) { window.__SAFE_TOP = +px || 0; apply(); };
+})();
+
+/* ══════ زر الرجوع مالت الهاتف: يرجّع خطوة وحدة بأي صفحة ══════ */
+(function () {
+    const $ = id => document.getElementById(id);
+    const shown = el => !!el && !el.classList.contains('hidden') && !el.classList.contains('modal-ios-exit');
+    const z = el => parseInt(el.style.zIndex) || 5000;
+
+    // أعلى طبقة مفتوحة حالياً (من الأعلى للأسفل)
+    function topLayer() {
+        const np = $('notif-panel');
+        if (np && np.classList.contains('open')) return 'notif';
+        if (shown($('photo-viewer'))) return 'photo';
+        const st = $('seasons-tabs');
+        if (st && st.classList.contains('open')) return 'seasons';
+        if (shown($('player-modal'))) {
+            const sl = $('player-srv-list'), ep = $('player-episodes-panel');
+            if (sl && sl.classList.contains('open')) return 'plsrv';
+            if (ep && ep.classList.contains('open')) return 'pleps';
+            return 'player';
+        }
+        const dm = $('details-modal'), am = $('actor-modal');
+        const dOpen = shown(dm) && !window._dtCloseFinish, aOpen = shown(am);
+        if (dOpen && aOpen) { if (z(am) > z(dm)) return 'actor'; }
+        else if (aOpen) return 'actor';
+        if (dOpen) return document.querySelector('.dt-vcard.playing') ? 'inline' : 'details';
+        const hb = $('header-back-btn');
+        if (hb && hb.style.display === 'flex') return 'more';
+        const hp = $('home-page');
+        if (hp && hp.classList.contains('hidden')) return 'tab';
+        return null;
+    }
+
+    // يغلق أعلى طبقة ويرجع true، وإذا ما في شي مفتوح يرجع false
+    function closeTop() {
+        const t = topLayer();
+        try {
+            switch (t) {
+                case 'notif': closeNotifPanel(); break;
+                case 'photo': dtClosePhoto(); break;
+                case 'seasons': $('seasons-tabs').classList.remove('open'); break;
+                case 'plsrv': $('player-srv-list').classList.remove('open'); { const b = $('player-srv-btn'); if (b) b.classList.remove('open'); } break;
+                case 'pleps': $('player-episodes-panel').classList.remove('open'); break;
+                case 'player': if (document.fullscreenElement) document.exitFullscreen(); else closeModal('player-modal'); break;
+                case 'inline': dtStopAllInline(); break;
+                case 'actor': closeModal('actor-modal'); break;
+                case 'details': closeModal('details-modal'); break;
+                case 'more': closeViewMore(); break;
+                case 'tab': switchTab('home', $('nav-home-btn')); break;
+                default: return false;
+            }
+        } catch (e) { console.error(e); }
+        return true;
+    }
+    function showExitToast() {
+        let el = document.getElementById('exit-toast');
+        if (!el) {
+            el = document.createElement('div'); el.id = 'exit-toast';
+            el.style.cssText = 'position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99999;background:rgba(20,20,24,.95);color:#fff;font:800 14px Tajawal,sans-serif;padding:11px 20px;border-radius:999px;border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 28px rgba(0,0,0,.6);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap';
+            el.textContent = 'اضغط رجوع مرة ثانية للخروج';
+            document.body.appendChild(el);
+        }
+        el.style.opacity = '1'; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = '0'; }, 2200);
+    }
+    window.__handleBack = function () {
+        if (closeTop()) return true;
+        const now = Date.now();
+        if (window._exitArm && now - window._exitArm < 2500) return false;
+        window._exitArm = now; showExitToast(); return true;
+    };   // اختياري: كود الأندرويد يستدعيها
+
+    /* كروم يتجاهل خطوات السجل اللي تنضاف بدون لمس المستخدم، فلازم نحجزها وقت اللمس.
+       نحجز عدة خطوات وهمية، كل ضغطة رجوع تستهلك وحدة وتسوي popstate بدل الخروج من التطبيق. */
+    try { history.scrollRestoration = 'manual'; } catch (e) {}
+    /* حارس الرجوع: المتصفح يتجاهل المداخل اللي تنضاف بدون لمسة حقيقية من المستخدم، لذلك نضيفها فقط وقت لمسة فعلية.
+       إصلاح: لمسة التمرير (touchend بعد سحب) ما تعتبر لمسة حقيقية، وكانت تملأ السجل بمداخل "قابلة للتخطي"
+       فيخرج الموقع مباشرة. الآن نملأ فقط إذا navigator.userActivation.isActive. */
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { window._fsAt = Date.now(); }));
+    const BUF = 10;
+    let ignore = 0, last = 0, exitUntil = 0, refillT = null, trav = false, travT = null, pendingFill = false;
+    const cur = () => (history.state && history.state.ak) || 0;
+    const activated = () => { try { return !navigator.userActivation || navigator.userActivation.isActive; } catch (e) { return true; } };
+    function fill() {                       // يُستدعى فقط من لمسة حقيقية
+        if (trav) { pendingFill = true; return; }          // ننتظر انتهاء الرجوع للجذر حتى ما يتلخبط السجل
+        if (!activated()) return;                          // لمسة تمرير/بدون تفاعل: لا نضيف مداخل (كانت سبب الخروج المباشر)
+        try {
+            let a = cur();
+            if (a >= BUF) { last = a; return; }
+            while (a < BUF) { a++; history.pushState({ ak: a }, ''); }
+            last = cur();
+        } catch (e) {}
+    }
+    function travDone() {
+        clearTimeout(travT); trav = false;
+        if (pendingFill) { pendingFill = false; fill(); }
+    }
+    function toRoot() {
+        const nd = cur();
+        if (nd > 0) {
+            ignore++; last = 0; trav = true;
+            clearTimeout(travT);
+            travT = setTimeout(() => { ignore = 0; last = cur(); travDone(); }, 800);   // أمان: لو ما وصل popstate لا نبلع ضغطة الرجوع الجاية
+            try { history.go(-nd); } catch (e) { ignore--; travDone(); }
+        }
+    }
+    try { if (!history.state || history.state.ak == null) history.replaceState({ ak: 0 }, ''); } catch (e) {}
+    last = cur();
+    ['touchend', 'pointerup', 'click'].forEach(ev => addEventListener(ev, () => {
+        if (exitUntil) { exitUntil = 0; clearTimeout(refillT); }   // المستخدم كمّل استخدام التطبيق: نلغي "اضغط مرة ثانية للخروج" ونعبّي السجل (قبل كان يمنع التعبئة 2.5 ثانية)
+        fill();
+    }, { capture: true, passive: true }));
+
+    addEventListener('popstate', e => {
+        const nd = (e.state && e.state.ak) || 0;
+        if (ignore > 0) { ignore--; last = nd; if (ignore === 0) travDone(); return; }
+        if (nd >= last) { last = nd; return; }       // تقدّم للأمام: نتجاهله
+        if (document.fullscreenElement || Date.now() - (window._fsAt || 0) < 1200) { last = nd; return; }   // دخول/خروج ملء الشاشة
+        last = nd;
+        if (closeTop()) return;                      // سكّرنا نافذة/قسم
+        // الصفحة الرئيسية: أول ضغطة = رسالة، الضغطة الثانية تطلع من الموقع
+        showExitToast();
+        exitUntil = Date.now() + 2500;
+        toRoot();
+        clearTimeout(refillT);
+        refillT = setTimeout(() => { exitUntil = 0; }, 2500);
+    });
+
+    // تحميل مسبق (بالخلفية) لتفاصيل أول الأعمال حتى تفتح فوراً
+    setTimeout(() => {
+        try {
+            if (navigator.connection && navigator.connection.saveData) return;
+            const ids = [];
+            (window._heroItems || []).slice(0, 5).forEach(m => ids.push([m.id, m.title ? 'movie' : 'tv']));
+            document.querySelectorAll('#top10-list .movie-card').forEach(c => {
+                const m = (c.getAttribute('onclick') || '').match(/openMedia\(\s*(\d+)\s*,\s*'(movie|tv)'/);
+                if (m && ids.length < 12) ids.push([m[1], m[2]]);
+            });
+            ids.forEach((x, i) => setTimeout(() => { try { dtFetchMedia(x[0], x[1]); } catch (e) {} }, i * 350));
+        } catch (e) {}
+    }, 3500);
+
+    // رابط الشعار href="#" كان يضيف خطوة وهمية بالسجل
+    const br = document.querySelector('.brand');
+    if (br) br.addEventListener('click', e => e.preventDefault());
+})();
 </script>
 
 </body>
