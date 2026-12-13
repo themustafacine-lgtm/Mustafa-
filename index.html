@@ -5,6 +5,39 @@
     <link rel="preconnect" href="https://api.themoviedb.org" crossorigin>
     <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
     <link rel="dns-prefetch" href="https://api.themoviedb.org">
+
+    <script>
+    /* كاش "اعرض القديم فوراً ثم حدّث بالخلفية" لقوائم TMDB (الصفوف) — البوسترات تظهر بنفس اللحظة عند فتح التطبيق */
+    (function () {
+        var LIST = /^https:\/\/api\.themoviedb\.org\/3\/(trending\/|discover\/|(movie|tv)\/(popular|top_rated|now_playing|upcoming|airing_today|on_the_air)(\?|$))/;
+        var KEY = 'tmc1:', FRESH = 5 * 60e3, MAXAGE = 24 * 3600e3, of = window.fetch;
+        if (!of || !window.Response) return;
+        function put(k, txt) {
+            try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), b: txt })); }
+            catch (e) { try { Object.keys(localStorage).forEach(function (x) { if (x.indexOf(KEY) === 0) localStorage.removeItem(x); }); localStorage.setItem(k, JSON.stringify({ t: Date.now(), b: txt })); } catch (e2) {} }
+        }
+        function net(u, init, k) {
+            return of.call(window, u, init).then(function (r) {
+                if (r && r.ok) r.clone().text().then(function (t) { try { var j = JSON.parse(t); if (j && Array.isArray(j.results) && j.results.length) put(k, t); } catch (e) {} }).catch(function () {});
+                return r;
+            });
+        }
+        window.fetch = function (input, init) {
+            try {
+                var u = typeof input === 'string' ? input : '';
+                if (u && LIST.test(u) && (!init || !init.method || init.method === 'GET')) {
+                    var k = KEY + u, raw = localStorage.getItem(k), c = raw && JSON.parse(raw);
+                    if (c && c.b && Date.now() - c.t < MAXAGE) {
+                        if (Date.now() - c.t > FRESH) net(u, init, k).catch(function () {});
+                        return Promise.resolve(new Response(c.b, { status: 200, headers: { 'Content-Type': 'application/json' } }));
+                    }
+                    return net(u, init, k);
+                }
+            } catch (e) {}
+            return of.apply(window, arguments);
+        };
+    })();
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Al Kabir</title>
@@ -1645,6 +1678,19 @@
 #details-modal #m-logo{transform:translateZ(0)}
 </style>
 
+<style id="poster-speed">
+/* بوسترات: خلفية جاهزة + ظهور ناعم 160ms فقط للصور اللي ما تحمّلت بعد (المحمّلة تظهر فوراً) */
+.movie-card img{background-color:#15151b;transition:opacity .16s linear,box-shadow .35s var(--ease-out),border-color .35s!important}
+.movie-card img.pw{opacity:0}
+</style>
+<style id="stremio-slide">
+@keyframes dtSlideIn{from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
+@keyframes dtSlideOut{from{transform:translate3d(0,0,0)}to{transform:translate3d(-100%,0,0)}}
+#details-modal.modal-ios-enter{animation:dtSlideIn .42s cubic-bezier(.32,.72,0,1) both!important;box-shadow:16px 0 40px rgba(0,0,0,.45);will-change:transform}
+#details-modal.modal-ios-exit{border-radius:0 30px 30px 0;animation:dtSlideOut .16s cubic-bezier(.4,0,.9,.5) both!important;box-shadow:100vw 0 0 0 rgba(0,0,0,.62);pointer-events:none;will-change:transform}
+#actor-modal.modal-ios-enter{border-radius:0 30px 30px 0;animation:dtSlideIn .42s cubic-bezier(.32,.72,0,1) both!important;box-shadow:16px 0 40px rgba(0,0,0,.45);will-change:transform}
+#actor-modal.modal-ios-exit{border-radius:0 30px 30px 0;animation:dtSlideOut .16s cubic-bezier(.4,0,.9,.5) both!important;box-shadow:100vw 0 0 0 rgba(0,0,0,.62);pointer-events:none;will-change:transform}
+</style>
 </head>
 <body>
 
@@ -2611,11 +2657,16 @@ window.alert = function(msg){
 
     async function init() {
         switchTab('home', document.getElementById('nav-home-btn'));
-        const r = await fetch('https://api.themoviedb.org/3/trending/all/week?api_key=' + API_KEY + '&language=ar-SA');
-        const d = await r.json();
+        let d = { results: [] };
+        try {
+            const r = await fetch('https://api.themoviedb.org/3/trending/all/week?api_key=' + API_KEY + '&language=ar-SA');
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const j = await r.json();
+            if (j && Array.isArray(j.results)) d = j;
+        } catch (e) { console.warn('hero load failed:', e); }
         const wrapper = document.getElementById('hero-wrapper');
-        wrapper.innerHTML = '';
         const heroItems = d.results.filter(m => m.backdrop_path).slice(0, 10);
+        if (heroItems.length) wrapper.innerHTML = '';
         heroItems.forEach((m, _hi) => {
             const slide = document.createElement('div');
             slide.className = 'swiper-slide hero-slide';
@@ -2658,7 +2709,7 @@ window.alert = function(msg){
                 '<button class="hero-btn-info" onclick="heroAct(\'info\')"><i class="fas fa-info-circle text-xs"></i> التفاصيل</button>';
             document.querySelector('.hero-swiper').appendChild(fx);
         }
-        window._heroSwiper = new Swiper('.hero-swiper', {
+        if (heroItems.length) window._heroSwiper = new Swiper('.hero-swiper', {
             autoplay: { delay: 5500, disableOnInteraction: false },
             pagination: { el: '.swiper-pagination', clickable: true },
             loop: true, speed: 420, effect: 'fade',
@@ -2710,12 +2761,18 @@ window.alert = function(msg){
 
     async function loadRow(path, elementId, defaultType, isTop10, isTop250) {
         const separator = path.includes('?') ? '&' : '?';
-        const r = await fetch('https://api.themoviedb.org/3/' + path + separator + 'api_key=' + API_KEY + '&language=ar-SA');
-        const d = await r.json();
+        let d;
+        try {
+            const r = await fetch('https://api.themoviedb.org/3/' + path + separator + 'api_key=' + API_KEY + '&language=ar-SA');
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            d = await r.json();
+            if (!d || !Array.isArray(d.results)) throw new Error('bad payload');
+        } catch (e) { console.warn('loadRow failed:', path, e); return; }   // الصف يبقى كما هو والباقي يكمل
         const container = document.getElementById(elementId);
         if (!container) return;
         container.innerHTML = '';
         const finalResults = isTop10 ? d.results.slice(0, 10) : d.results;
+        const _frag = document.createDocumentFragment();
         finalResults.forEach((m, i) => {
             if (!m.poster_path) return;
             const card = document.createElement('div');
@@ -2735,10 +2792,12 @@ window.alert = function(msg){
                 '<div class="mt-2 px-1 text-right">' +
                     '<h3 class="text-[11px] font-bold truncate">' + (m.title || m.name) + '</h3>' +
                 '</div>';
-            container.appendChild(card);
+            _frag.appendChild(card);
         });
+        container.appendChild(_frag);
         // تمرير أفقي أصلي (سلس مثل عرض المزيد) بدل Swiper
         container.parentElement.classList.add('native-row');
+        if (window.dtRowWarm) window.dtRowWarm(container);
     }
 
     async function openViewMore(path, title, mediaType, isTopList) {
@@ -2841,7 +2900,7 @@ window.alert = function(msg){
                 const type = m.media_type || (m.title ? 'movie' : 'tv');
                 return '<div class="cursor-pointer movie-card w-full" onclick="openMedia(' + m.id + ', \'' + type + '\')">' +
                     '<div class="relative overflow-hidden rounded-xl">' +
-                        '<img src="https://image.tmdb.org/t/p/w500' + m.poster_path + '" class="rounded-xl h-52 w-full object-cover">' +
+                        '<img src="https://image.tmdb.org/t/p/w342' + m.poster_path + '" decoding="async" class="rounded-xl h-52 w-full object-cover">' +
                     '</div>' +
                     '<p class="text-xs font-bold mt-2 truncate text-right">' + (m.title || m.name) + '</p>' +
                 '</div>';
@@ -2904,7 +2963,7 @@ window.alert = function(msg){
                 hero.dataset.want = url;
                 if (hero.getAttribute('src') !== url) {
                     const im = new Image(); im.decoding = 'async';
-                    im.onload = () => { const go = () => { if (hero.dataset.want === url) { hero.src = url; hero.style.opacity = '1'; } }; (im.decode ? im.decode().then(go, go) : go()); };
+                    im.onload = () => { const go = () => { if (hero.dataset.want === url) dtHeroSwap(hero, url); }; (im.decode ? im.decode().then(go, go) : go()); };
                     im.src = url;
                     if (!hero.getAttribute('src')) setTimeout(() => { if (hero.dataset.want === url && !hero.getAttribute('src')) { hero.src = url; hero.style.opacity = '1'; } }, 1500);
                 } else hero.style.opacity = '1';
@@ -3040,48 +3099,326 @@ window.alert = function(msg){
         go(); requestAnimationFrame(go); setTimeout(go, 120); setTimeout(go, 500);
     }
     // ── كاش + طلب واحد بدل ثلاثة + تحميل مسبق عند اللمس ──
-    const _mediaCache = new Map();
+    const _mediaCache = new Map();   // (قديم، يبقى للتوافق)
     const _mediaDone = new Set();
-    const _mediaData = new Map();
-    const _hiPromise = new Map(), _hiReady = new Set();
+    const _mediaData = new Map();    // key -> det (محدود الحجم، يتزامن مع ذاكرة DTC)
+    const _hiPromise = new Map(), _hiReady = new Set(), _hiHold = new Map();
+    // الصورة الكبيرة: أولوية عالية، نحتفظ بآخر 48 صورة مفكوكة الترميز، ولا نخزّن الفاشل
     function dtHi(path) {
         if (!path) return Promise.resolve(null);
         let p = _hiPromise.get(path);
         if (!p) {
             const u = 'https://image.tmdb.org/t/p/w780' + path, im = new Image();
+            try { im.fetchPriority = 'high'; } catch (e) {}
+            im.decoding = 'async';
             im.src = u;
-            p = (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).then(() => { _hiReady.add(path); return u; }, () => null);
+            p = (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).then(() => {
+                _hiReady.add(path); _hiHold.set(path, im);
+                if (_hiHold.size > 48) { const k = _hiHold.keys().next().value; _hiHold.delete(k); _hiReady.delete(k); _hiPromise.delete(k); }
+                return u;
+            }, () => { _hiPromise.delete(path); return null; });
             _hiPromise.set(path, p);
         }
         return p;
     }
     function dtPreloadImg(path) { if (path) dtHi(path); }
-    function dtBestSrc(u) { const m = (u || '').match(/\/t\/p\/w\d+(\/[^?]+)/); return (m && _hiReady.has(m[1])) ? 'https://image.tmdb.org/t/p/w780' + m[1] : u; }
-    function dtFetchMedia(id, type) {
-        const key = type + ':' + id;
-        if (_mediaCache.has(key)) return _mediaCache.get(key);
-        const pr = fetch('https://api.themoviedb.org/3/' + type + '/' + id + '?api_key=' + API_KEY + '&language=ar-SA&append_to_response=videos,credits,images,recommendations&include_video_language=en,ar,null&include_image_language=ar,en,null')
-            .then(r => r.json())
-            .then(det => { _mediaDone.add(key); _mediaData.set(key, det); dtPreloadImg(det.backdrop_path || det.poster_path); return { det: det, vid: det.videos || { results: [] }, crd: det.credits || { cast: [] } }; });
-        pr.catch(() => _mediaCache.delete(key));
-        _mediaCache.set(key, pr);
-        if (_mediaCache.size > 40) _mediaCache.delete(_mediaCache.keys().next().value);
-        return pr;
+    // تبديل ناعم للصورة (بدل القفزة بين النسخة الصغيرة والكبيرة)
+    function dtHeroSwap(hero, url) {
+        if (!hero) return;
+        if (hero.getAttribute('src') === url) { hero.style.opacity = '1'; return; }
+        if (!hero.getAttribute('src') || !hero.complete || hero.style.opacity === '0' || !hero.parentNode) { hero.src = url; hero.style.opacity = '1'; return; }
+        const c = document.createElement('img');
+        c.decoding = 'async'; c.alt = ''; c.src = url;
+        c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%;opacity:0;pointer-events:none;transition:none';
+        hero.parentNode.insertBefore(c, hero.nextSibling);
+        const fin = () => { hero.src = url; hero.style.opacity = '1'; requestAnimationFrame(() => requestAnimationFrame(() => c.remove())); };
+        const go = () => { if (!c.parentNode) return; const a = c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'forwards' }); a.onfinish = fin; a.oncancel = () => c.remove(); };
+        (c.decode ? c.decode() : Promise.reject()).then(go, go);
+        setTimeout(() => { if (c.parentNode) fin(); }, 1500);
     }
+    function dtBestSrc(u) { const m = (u || '').match(/\/t\/p\/w\d+(\/[^?]+)/); return (m && _hiReady.has(m[1])) ? 'https://image.tmdb.org/t/p/w780' + m[1] : u; }
+
+    /* ═══════════ طبقة بيانات التفاصيل ═══════════
+       ذاكرة LRU  +  IndexedDB دائم (14 يوم)  +  Stale-While-Revalidate (بعد ساعة)
+       + طلب واحد فقط لكل عمل (Promise Deduplication) + Timeout + إعادة محاولة محدودة
+       + إلغاء التحميل الخلفي (AbortController) لحظة لمس المستخدم لأي بطاقة */
+    const DTC = (function () {
+        const TTL = 14 * 864e5, STALE = 3600e3, MAXDB = 400, MAXMEM = 120, TMO = 12000;
+        const mem = new Map(), flight = new Map(), reval = new Set();
+        let dbP = null;
+        function trim(det) {   // نحتفظ فقط بما يستخدمه الموقع من الصور (تقليل الحجم)
+            try { if (det && det.images) det.images = { logos: det.images.logos || [], backdrops: (det.images.backdrops || []).slice(0, 24) }; } catch (e) {}
+            return det;
+        }
+        function openDB() {
+            if (dbP) return dbP;
+            dbP = new Promise(function (res) {
+                let done = false; const fin = v => { if (!done) { done = true; res(v); } };
+                try {
+                    const rq = indexedDB.open('dt-media-v1', 1);
+                    rq.onupgradeneeded = function () { const st = rq.result.createObjectStore('m'); st.createIndex('t', 't'); };
+                    rq.onsuccess = function () { const d = rq.result; d.onversionchange = function () { try { d.close(); } catch (e) {} dbP = null; }; fin(d); };
+                    rq.onerror = rq.onblocked = function () { fin(null); };
+                    setTimeout(function () { fin(null); }, 2500);   // Safari أحياناً يعلّق: ما نوقف الموقع عليه
+                } catch (e) { fin(null); }
+            });
+            return dbP;
+        }
+        function idbGet(key) {
+            return Promise.race([
+                openDB().then(function (db) {
+                    if (!db) return null;
+                    return new Promise(function (res) {
+                        try { const q = db.transaction('m').objectStore('m').get(key); q.onsuccess = function () { res(q.result || null); }; q.onerror = function () { res(null); }; } catch (e) { res(null); }
+                    });
+                }),
+                new Promise(function (r) { setTimeout(function () { r(null); }, 700); })
+            ]);
+        }
+        function idbPut(key, det) {
+            openDB().then(function (db) {
+                if (!db) return;
+                try { db.transaction('m', 'readwrite').objectStore('m').put({ t: Date.now(), det: det }, key); } catch (e) {}
+            });
+        }
+        function prune() {   // حذف المنتهي ثم الأقدم لو زاد العدد (مفاتيح فقط، بدون قراءة البيانات)
+            openDB().then(function (db) {
+                if (!db) return;
+                try {
+                    const tx = db.transaction('m', 'readwrite'), st = tx.objectStore('m'), ix = st.index('t');
+                    ix.openKeyCursor(IDBKeyRange.upperBound(Date.now() - TTL)).onsuccess = function (e) { const c = e.target.result; if (c) { st.delete(c.primaryKey); c.continue(); } };
+                    st.count().onsuccess = function (e) {
+                        let extra = e.target.result - MAXDB; if (extra <= 0) return;
+                        ix.openKeyCursor().onsuccess = function (e2) { const c = e2.target.result; if (c && extra-- > 0) { st.delete(c.primaryKey); c.continue(); } };
+                    };
+                } catch (e) {}
+            });
+        }
+        function remember(key, det, t) {
+            mem.delete(key); mem.set(key, { det: det, t: t });
+            _mediaData.set(key, det);
+            while (mem.size > MAXMEM) { const k = mem.keys().next().value; mem.delete(k); _mediaData.delete(k); }
+        }
+        function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+        async function loadNet(id, type, f) {
+            let lastErr;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                const ctrl = new AbortController(); f.ctrl = ctrl;
+                const tm = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, TMO);
+                try {
+                    const r = await fetch('https://api.themoviedb.org/3/' + type + '/' + id + '?api_key=' + API_KEY + '&language=ar-SA&append_to_response=videos,credits,images,recommendations&include_video_language=en,ar,null&include_image_language=ar,en,null', { signal: ctrl.signal });
+                    if (!r.ok) { const er = new Error('HTTP ' + r.status); er.status = r.status; er.ra = +r.headers.get('retry-after') || 0; throw er; }
+                    const det = await r.json();
+                    if (!det || !det.id) throw new Error('bad payload');
+                    clearTimeout(tm);
+                    return trim(det);
+                } catch (e) {
+                    clearTimeout(tm); lastErr = e;
+                    if (f.cancelled) { const ce = new Error('cancelled'); ce.cancelled = true; throw ce; }
+                    const st = e && e.status;
+                    const retry = (!st || st === 429 || st >= 500) && attempt < 2 && navigator.onLine !== false;
+                    if (!retry) break;
+                    await sleep(Math.min(3000, (e && e.ra ? e.ra * 1000 : 350 * Math.pow(2, attempt))));
+                    if (f.cancelled) { const ce = new Error('cancelled'); ce.cancelled = true; throw ce; }
+                }
+            }
+            throw lastErr;
+        }
+        function wrap(det, fg) {
+            if (fg) dtPreloadImg(det.backdrop_path || det.poster_path);
+            return { det: det, vid: det.videos || { results: [] }, crd: det.credits || { cast: [] } };
+        }
+        function revalidate(id, type, key) {
+            if (reval.has(key) || flight.has(key)) return;
+            reval.add(key);
+            const f = { fg: false, cancelled: false, ctrl: null };
+            loadNet(id, type, f).then(function (det) { const m = mem.get(key); remember(key, det, Date.now()); idbPut(key, det); }, function () {}).then(function () { reval.delete(key); if (reval.f) reval.f.delete(f); });
+            reval.f = reval.f || new Set(); reval.f.add(f);
+        }
+        function get(id, type, fg) {
+            const key = type + ':' + id, now = Date.now();
+            const m = mem.get(key);
+            if (m && now - m.t < TTL) {
+                mem.delete(key); mem.set(key, m);
+                if (now - m.t > STALE && navigator.onLine !== false) revalidate(id, type, key);
+                _mediaDone.add(key);
+                return Promise.resolve(wrap(m.det, fg !== false));
+            }
+            let f = flight.get(key);
+            if (f) { if (fg !== false) f.fg = true; return f.p.then(function (det) { return wrap(det, fg !== false); }); }
+            f = { fg: fg !== false, cancelled: false, ctrl: null, p: null };
+            f.p = (async function () {
+                const hit = await idbGet(key);
+                if (hit && hit.det && now - hit.t < TTL) {
+                    remember(key, hit.det, hit.t);
+                    if (now - hit.t > STALE && navigator.onLine !== false) revalidate(id, type, key);
+                    return hit.det;
+                }
+                const det = await loadNet(id, type, f);
+                remember(key, det, Date.now()); idbPut(key, det);
+                return det;
+            })();
+            flight.set(key, f);
+            f.p.then(function () { flight.delete(key); _mediaDone.add(key); }, function () { if (flight.get(key) === f) flight.delete(key); });
+            return f.p.then(function (det) { return wrap(det, f.fg); });
+        }
+        // تحميل من القرص للذاكرة فقط (بدون شبكة): للبطاقات الظاهرة
+        function warm(id, type) {
+            const key = type + ':' + id;
+            if (mem.has(key) || flight.has(key)) return Promise.resolve();
+            return idbGet(key).then(function (hit) { if (hit && hit.det && Date.now() - hit.t < TTL && !mem.has(key)) remember(key, hit.det, hit.t); });
+        }
+        function has(id, type) { return mem.has(type + ':' + id); }
+        function pauseBackground(except) {   // المستخدم لمس شيئاً: نوقف أي تحميل خلفي لتبقى الشبكة للعمل المفتوح
+            flight.forEach(function (f, k) { if (!f.fg && k !== except) { f.cancelled = true; try { f.ctrl && f.ctrl.abort(); } catch (e) {} flight.delete(k); } });
+            if (reval.f) { reval.f.forEach(function (f) { f.cancelled = true; try { f.ctrl && f.ctrl.abort(); } catch (e) {} }); reval.f.clear(); reval.clear(); }
+        }
+        setTimeout(prune, 6000);
+        return { get: get, warm: warm, has: has, pauseBackground: pauseBackground };
+    })();
+    function dtFetchMedia(id, type) { return DTC.get(id, type, true); }
+
     // آخر بطاقة ضغطها المستخدم (نعرض صورتها فوراً قبل وصول البيانات)
     window._tap = null;
+    let _gtTimer = 0;
     function dtGrabTap(e) {
         const c = e.target.closest && e.target.closest('.movie-card, .dt-poster, .hero-btn-info');
         if (!c) return;
+        const img = c.querySelector('img'), now = performance.now();
+        if (window._tap && img && window._tap.el === img && now - window._tap.t < 250) return;   // pointerdown + touchstart: مرة وحدة
         const m = (c.getAttribute('onclick') || '').match(/openMedia\(\s*'?(\d+)'?\s*,\s*'(movie|tv)'/);
-        const img = c.querySelector('img');
-        window._tap = { img: img ? img.currentSrc || img.src : '', title: (c.querySelector('p, h3') || {}).textContent || '', el: img || null, t: performance.now() };
+        window._tap = { img: img ? img.currentSrc || img.src : '', title: (c.querySelector('p, h3') || {}).textContent || '', el: img || null, t: now };
+        DTC.pauseBackground(m ? m[2] + ':' + m[1] : null);
         const pm = window._tap.img.match(/\/t\/p\/w\d+(\/[^?]+)/);
-        if (pm) { dtPreloadImg(pm[1]); dtTintCompute(pm[1], function () {}); }   // نبدأ تحميل البوستر الكبير واللون لحظة اللمس
-        if (m) dtFetchMedia(m[1], m[2]);
+        clearTimeout(_gtTimer);
+        // نبدأ الصورة الكبيرة والبيانات بعد 60ms من اللمس (إذا بدأ سكرول نلغيها حتى ما نحمّل لكل بطاقة نمر عليها)
+        _gtTimer = setTimeout(function () { if (pm) { dtPreloadImg(pm[1]); dtTintCompute(pm[1], function () {}); } if (m) DTC.get(m[1], m[2], true).catch(function () {}); }, 60);
     }
     document.addEventListener('touchstart', dtGrabTap, { passive: true });
     document.addEventListener('pointerdown', dtGrabTap, { passive: true });
+    document.addEventListener('touchmove', function () { clearTimeout(_gtTimer); }, { passive: true });
+    document.addEventListener('pointercancel', function () { clearTimeout(_gtTimer); }, { passive: true });
+
+    // فتح فوري عند رفع الإصبع بدل انتظار click (ونمنع click المكرر): فقط للمسة قصيرة بدون سحب
+    (function () {
+        let d = null;
+        document.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse') { d = null; return; }
+            const c = e.target.closest && e.target.closest('.movie-card');
+            d = (c && /openMedia\(/.test(c.getAttribute('onclick') || '')) ? { c: c, x: e.clientX, y: e.clientY, t: performance.now() } : null;
+        }, { passive: true, capture: true });
+        document.addEventListener('pointermove', function (e) { if (d && Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 10) d = null; }, { passive: true, capture: true });
+        document.addEventListener('pointercancel', function () { d = null; }, { capture: true });
+        document.addEventListener('pointerup', function (e) {
+            const q = d; d = null;
+            if (!q || e.pointerType === 'mouse' || !q.c.isConnected) return;
+            if (performance.now() - q.t > 450 || Math.abs(e.clientX - q.x) + Math.abs(e.clientY - q.y) > 10) return;
+            window._fastTap = { c: q.c, t: performance.now() };
+            q.c.click();
+        }, { capture: true });
+        document.addEventListener('click', function (e) {
+            const f = window._fastTap; if (!f) return;
+            if (performance.now() - f.t > 700) { window._fastTap = null; return; }
+            if (e.isTrusted && e.target.closest && e.target.closest('.movie-card') === f.c) { e.stopImmediatePropagation(); e.preventDefault(); window._fastTap = null; }
+        }, true);
+    })();
+
+    /* ═══════════ تحميل مسبق ذكي (خفيف ومحدود) ═══════════
+       - من القرص للذاكرة لكل بطاقة ظاهرة (بدون شبكة)
+       - طلبات الشبكة: فقط للبطاقات الظاهرة فعلاً بعد توقف السكرول، 2 بنفس الوقت، بحد أقصى للجلسة
+       - يتوقف عند: توفير البيانات، اتصال بطيء، أوفلاين، نافذة تفاصيل مفتوحة، أو لمس المستخدم لأي بطاقة */
+    (function () {
+        if (!('IntersectionObserver' in window)) return;
+        let netOk = true;
+        function checkNet() {
+            try {
+                const c = navigator.connection;
+                netOk = navigator.onLine !== false && !(c && (c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType || '')));
+            } catch (e) { netOk = true; }
+        }
+        checkNet();
+        try { navigator.connection && navigator.connection.addEventListener('change', checkNet); } catch (e) {}
+        window.addEventListener('online', checkNet); window.addEventListener('offline', checkNet);
+        const vis = new Set(); let timer = 0, running = false, sessionBudget = 60;
+        const keyOf = el => { const m = (el.getAttribute('onclick') || '').match(/openMedia\(\s*'?(\d+)'?\s*,\s*'(movie|tv)'/); return m ? [m[1], m[2]] : null; };
+        const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 60));
+        const busy = () => { const d = document.getElementById('details-modal'); return !d || !d.classList.contains('hidden') || document.visibilityState !== 'visible' || (window._tap && performance.now() - window._tap.t < 1500); };
+        function run() {
+            if (running || busy()) return;
+            running = true;
+            const mid = innerWidth / 2;
+            const list = Array.from(vis).filter(el => el.isConnected).map(el => { const r = el.getBoundingClientRect(); return { el: el, d: Math.abs(r.left + r.width / 2 - mid) + Math.abs(r.top - innerHeight / 2) / 4 }; })
+                .sort((a, b) => a.d - b.d).slice(0, 10).map(x => keyOf(x.el)).filter(Boolean);
+            let i = 0, active = 0;
+            (function step() {
+                if (busy()) { running = false; return; }
+                if (i >= list.length && active === 0) { running = false; return; }
+                while (active < 2 && i < list.length) {
+                    const k = list[i++];
+                    if (DTC.has(k[0], k[1])) continue;
+                    active++;
+                    DTC.warm(k[0], k[1]).then(function () {
+                        if (DTC.has(k[0], k[1]) || !netOk || sessionBudget <= 0 || busy()) return;
+                        sessionBudget--;
+                        return DTC.get(k[0], k[1], false);
+                    }).catch(function () {}).then(function () { active--; idle(step); });
+                }
+                if (active === 0) idle(step);
+            })();
+        }
+        const io = new IntersectionObserver(function (es) {
+            es.forEach(function (e) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); });
+            clearTimeout(timer); timer = setTimeout(run, 350);
+        }, { threshold: 0.6 });
+        function scan(root) {
+            if (!root || root.nodeType !== 1) return;
+            if (root.matches && root.matches('.movie-card')) io.observe(root);
+            if (root.querySelectorAll) root.querySelectorAll('.movie-card').forEach(function (c) { io.observe(c); });
+        }
+        function unscan(root) {
+            if (!root || root.nodeType !== 1) return;
+            const f = function (c) { io.unobserve(c); vis.delete(c); };
+            if (root.matches && root.matches('.movie-card')) f(root);
+            if (root.querySelectorAll) root.querySelectorAll('.movie-card').forEach(f);
+        }
+        new MutationObserver(function (ms) { ms.forEach(function (m) { m.removedNodes.forEach(unscan); m.addedNodes.forEach(scan); }); }).observe(document.body, { childList: true, subtree: true });
+        scan(document.body);
+    })();
+
+    /* بوسترات الصفوف: لما يقترب الصف من الشاشة (قبل 700px) نبدأ تحميل أول 14 بوستر فوراً بدل انتظار الكسول الافتراضي */
+    (function () {
+        if (!('IntersectionObserver' in window)) return;
+        let io = null;
+        window.dtRowWarm = function (row) {
+            try { const c = navigator.connection; if (c && (c.saveData || /^(slow-2g|2g)$/.test(c.effectiveType || ''))) return; } catch (e) {}
+            if (!io) io = new IntersectionObserver(function (es) {
+                es.forEach(function (e) {
+                    if (!e.isIntersecting) return;
+                    io.unobserve(e.target);
+                    Array.prototype.slice.call(e.target.querySelectorAll('img[loading="lazy"]'), 0, 14).forEach(function (im) { if (!im.complete) im.loading = 'eager'; });
+                });
+            }, { rootMargin: '700px 0px 700px 0px' });
+            io.observe(row);
+        };
+    })();
+
+    // فشل تحميل صورة TMDB: محاولة ثانية، ثم بديل (بدون مربع مكسور)
+    (function () {
+        const PH = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="2" height="3" viewBox="0 0 2 3"><rect width="2" height="3" fill="#14141a"/></svg>');
+        document.addEventListener('error', function (e) {
+            const im = e.target;
+            if (!im || im.tagName !== 'IMG') return;
+            const s = im.getAttribute('src') || '';
+            if (!/image\.tmdb\.org\/t\/p\//.test(s)) return;
+            const n = +im.dataset.rt || 0;
+            if (n >= 2) return;
+            im.dataset.rt = String(n + 1);
+            const m = s.match(/\/t\/p\/(w\d+|original)(\/[^?]+)/);
+            if (n === 0 && im.id === 'm-bgimg' && m && m[1] !== 'w342') { im.src = 'https://image.tmdb.org/t/p/w342' + m[2]; return; }
+            if (n === 0) { setTimeout(function () { if (im.isConnected) im.src = s + (s.indexOf('?') > -1 ? '&' : '?') + 'r=1'; }, 1200); return; }
+            im.src = PH;
+        }, true);
+    })();
 
     function dtShowSkeleton(t0, id0, type0) {
         const $ = id => document.getElementById(id);
@@ -3148,7 +3485,8 @@ window.alert = function(msg){
         if (window._dtDmAnim) {
             const dm = document.getElementById('details-modal');
             try { window._dtDmAnim.onfinish = null; window._dtDmAnim.cancel(); } catch (e) {}
-            window._dtDmAnim = null; if (dm) dm.style.opacity = '';
+            window._dtDmAnim = null; if (dm) { dm.style.opacity = ''; dm.style.clipPath = ''; }
+            const _sc = document.getElementById('dt-scrim'); if (_sc) _sc.remove();
         }
     }
     function dtMakeGhost(src, g) {
@@ -3197,61 +3535,56 @@ window.alert = function(msg){
             const hero = document.getElementById('m-bgimg');
             if (pm && _hiReady.has(pm) && hero) {
                 const u = 'https://image.tmdb.org/t/p/w780' + pm;
-                if (hero.getAttribute('src') !== u) { hero.src = u; hero.style.opacity = '1'; try { if (hero.decode) await hero.decode(); } catch (e) {} }
+                if (hero.getAttribute('src') !== u) dtHeroSwap(hero, u);
             }
             if (tok !== window._openTok) return;
             dtGhostFade(Math.max(0, D * 0.6 - (performance.now() - (window._dtGhostT0 || 0))), 110);
         });
     }
+    // ══════ حركة الفتح (نفس منحنى الدفع في iOS/ستريمو) ══════
+    // المنحنى cubic-bezier(.32,.72,0,1) والمدة 420ms (محسوبة: أول فريم ~37px بدل 92px، آخر 0.5px عند 374ms)
+    // الشاشة تنزلق صلبة (بدون شفافية) + طبقة تعتيم منفصلة تتلاشى مع نفس المنحنى + ظل ناعم على الحافة الأمامية
+    const DT_OPEN_MS = 420, DT_OPEN_EASE = 'cubic-bezier(.32,.72,0,1)';
     function dtFadeIn(dm, D) {
-        const a = dm.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.round(D * 0.45), easing: 'ease-out', fill: 'forwards' });
+        window._dtRevealRect = null;
+        try { if (window._dtDmAnim) window._dtDmAnim.cancel(); } catch (e) {}
+        const old = document.getElementById('dt-scrim'); if (old) old.remove();
+        const R = '0 30px 30px 0';
+        dm.style.borderRadius = R; dm.style.boxShadow = '16px 0 40px rgba(0,0,0,.45)'; dm.style.opacity = '';
+        const sc = document.createElement('div');
+        sc.id = 'dt-scrim';
+        sc.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:' + Math.max(1, (parseInt(dm.style.zIndex) || 5002) - 1);
+        document.body.appendChild(sc);
+        const opt = { duration: DT_OPEN_MS, easing: DT_OPEN_EASE, fill: 'forwards' };
+        const sa = sc.animate([{ opacity: 0 }, { opacity: .55 }], opt);
+        const a = dm.animate([
+            { transform: 'translate3d(-100%,0,0)', opacity: 1, borderRadius: R },
+            { transform: 'translate3d(-1.5%,0,0)', opacity: 1, borderRadius: R, offset: .985 },
+            { transform: 'translate3d(0,0,0)', opacity: 1, borderRadius: '0' }
+        ], opt);
         window._dtDmAnim = a;
-        a.onfinish = () => { dm.style.opacity = ''; try { a.cancel(); } catch (e) {} if (window._dtDmAnim === a) window._dtDmAnim = null; };
+        const done = () => {
+            dm.style.opacity = ''; dm.style.boxShadow = ''; dm.style.borderRadius = '';
+            try { a.cancel(); } catch (e) {}
+            try { sa.cancel(); } catch (e) {}
+            if (sc.parentNode) sc.remove();
+            if (window._dtDmAnim === a) window._dtDmAnim = null;
+        };
+        a.onfinish = done;
+        setTimeout(() => { if (window._dtDmAnim === a) done(); }, DT_OPEN_MS + 250);   // أمان
     }
     // الإغلاق: البوستر يصغر ويرجع لمكان البطاقة (يرجع false إذا ما يصلح فنستخدم الحركة العادية)
-    function dtTryZoomClose() {
-        const src = window._zoomSrc, cur = window._dtCur;
-        const dm = document.getElementById('details-modal'), hero = document.getElementById('m-bgimg');
-        if (!src || !src.el || !src.el.isConnected || !cur || src.key !== cur.type + ':' + cur.id) return false;
-        if (!hero || !hero.getAttribute('src') || !hero.naturalWidth || dm.scrollTop > 8) return false;
-        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-        if (src.el.offsetParent === null) return false;
-        const st = dm.querySelector('.dt-stage');
-        if (st && st.offsetHeight > dtStageH() + 6) return false;
-        const r = src.el.getBoundingClientRect();
-        if (r.width < 30 || r.bottom < 40 || r.top > window.innerHeight - 40 || r.right < 0 || r.left > window.innerWidth) return false;
-        dtKillGhost();
-        const g = dtZoomGeom(r), D = 210;
-        const o = dtMakeGhost(hero.currentSrc || hero.src, g), gh = o.gh, im = o.im;
-        const st0 = 'translate3d(' + g.x + 'px,' + g.y + 'px,0) scale(' + (1 / g.S) + ')';
-        const en = 'translate3d(' + g.tx + 'px,' + g.ty + 'px,0) scale(1)';
-        gh.style.transform = en; im.style.transform = 'scale(' + g.k + ')';
-        dm.style.pointerEvents = 'none';
-        const ad = dm.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * 0.5, easing: 'ease-out', fill: 'forwards' });
-        const opt = { duration: D, easing: DT_EASE, fill: 'forwards' };
-        const a = gh.animate([{ transform: en }, { transform: st0 }], opt);
-        im.animate([{ transform: 'scale(' + g.k + ')' }, { transform: 'scale(1)' }], opt);
-        gh.animate([{ opacity: 1 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: D, easing: 'linear', fill: 'forwards' });
-        let done = false;
-        const finish = () => {
-            if (done) return; done = true; window._dtCloseFinish = null;
-            try { ad.cancel(); } catch (e) {}
-            dtKillGhost();
-            dm.classList.add('hidden'); dm.classList.remove('modal-ios-enter', 'modal-ios-exit');
-            dm.style.opacity = ''; dm.style.pointerEvents = '';
-            dtStopAllInline(); dtClosePhoto();
-            window._dtCur = null; window._dtStack = []; window._zoomSrc = null;
-            try { sessionStorage.removeItem('alkabir_open_media'); } catch (e) {}
-            if (!document.querySelector('.modal-screen:not(.hidden)')) document.body.style.overflow = 'auto';
-            setTimeout(dtResetScroll, 60);
-        };
-        window._dtCloseFinish = finish;
-        a.finished.then(finish, () => {});
-        return true;
-    }
+    function dtTryZoomClose() { return false; }   // الإغلاق: انزلاق لليسار عبر CSS (modal-ios-exit)
 
     async function openMedia(id, type, isBack) {
         if (window._dtCloseFinish) window._dtCloseFinish();
+        if (!isBack) {   // أول فتح: ننتظر الصورة الكبيرة واللون (حد أقصى 220ms) حتى يكون مثل الفتح المخزّن بالضبط
+            const _t1 = window._tap, _pm1 = _t1 && (performance.now() - _t1.t) < 1500 && ((_t1.img || '').match(/\/t\/p\/w\d+(\/[^?]+)/) || [])[1];
+            if (_pm1 && !(_hiReady.has(_pm1) && _tintCache.has(_pm1))) {
+                await Promise.race([Promise.all([dtHi(_pm1), new Promise(r => dtTintCompute(_pm1, r))]), new Promise(r => setTimeout(r, 220))]);
+            }
+        }
+        try { const _t0 = window._tap, _pm0 = _t0 && ((_t0.img || '').match(/\/t\/p\/w\d+(\/[^?]+)/) || [])[1]; if (_pm0) dtPreloadImg(_pm0); dtFetchMedia(id, type).catch(function () {}); } catch (e) {}
         const tok = ++window._openTok;
         if (!isBack) { window._dtBackUntil = 0; window._dtBackY = null; window._dtRestoreX = null; window._dtRestore = 0; }
         const dm = document.getElementById('details-modal');
@@ -3266,7 +3599,7 @@ window.alert = function(msg){
         try { sessionStorage.setItem('alkabir_open_media', JSON.stringify({ id: id, type: type })); } catch (e) {}
         dm.style.setProperty('--dt-h', dtStageH() + 'px');
         dm.classList.remove('dt-settled'); clearTimeout(window._dtSettleT);
-        window._dtSettleT = setTimeout(() => { if (tok === window._openTok) dm.classList.add('dt-settled'); }, 520);
+        window._dtSettleT = setTimeout(() => { if (tok === window._openTok) dm.classList.add('dt-settled'); }, 560);
 
         const tap = window._tap; window._tap = null;
         const fresh = !!(tap && tap.el && (performance.now() - tap.t) < 1500);
@@ -3277,12 +3610,9 @@ window.alert = function(msg){
         const mode = (_fromActor && visible) ? 'actor' : (visible ? 'chain' : 'fresh');
 
         if (zoom) {
-            const D = 230;
-            window._dtOpenAt = performance.now() + 40;
-            dtZoomOpen(tap.img, rect, D);
-            // نبدأ حركة البوستر أولاً، وبعدها نجهّز الصفحة تحته (حتى ما يتأخر أول إطار)
-            if (mode === 'chain') await new Promise(r => setTimeout(r, D * 0.3));
-            else await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            const D = 300;
+            window._dtOpenAt = performance.now() + 40; window._dtAnimEnd = performance.now() + 440;
+            dtKillGhost();   // حركة موحّدة مثل ستريمو: انزلاق فقط (بدون تكبير البوستر)
             if (tok !== window._openTok) return;
             if (mode === 'actor') {
                 dm.style.opacity = '0';
@@ -3297,31 +3627,56 @@ window.alert = function(msg){
                 openModalWithAnim('details-modal', true);
                 dtResetScroll(); dtFadeIn(dm, D); dtZoomFinish(tap, tok, D);
             } else {
-                dtShowSkeleton(tap, id, type); dtResetScroll(); dtZoomFinish(tap, tok, D);
+                dm.style.opacity = '0';
+                dtShowSkeleton(tap, id, type); dtResetScroll(); dtFadeIn(dm, D); dtZoomFinish(tap, tok, D);
             }
         } else {
             // بدون بطاقة نبدأ منها (زر الهيرو، رجوع، إشعار...): انزلاق عادي
             dtKillGhost();
-            window._dtOpenAt = performance.now();
+            window._dtOpenAt = performance.now(); window._dtAnimEnd = isBack ? 0 : performance.now() + 440;
             dtShowSkeleton(fresh ? tap : null, id, type);
             dtResetScroll();
             if (_fromActor && visible && !isBack) {
                 dm.style.zIndex = (parseInt(_amod.style.zIndex) || 5002) + 1;
                 dm.classList.remove('modal-ios-enter', 'modal-ios-exit'); void dm.offsetWidth;
-                dm.classList.add('modal-ios-enter');
+                dm.style.opacity = '0'; dtFadeIn(dm, 300);
                 setTimeout(() => { if (_amod && window._openTok === tok) { _amod._sy = _amod.scrollTop; _amod.classList.add('hidden'); _amod.classList.remove('modal-ios-enter', 'modal-ios-exit'); } }, 480);
             } else if (_fromActor && visible) {
                 dm.classList.remove('modal-ios-enter'); void dm.offsetWidth;
+            } else if (visible && !isBack && !reduced) {
+                dm.style.opacity = '0'; dtFadeIn(dm, 300);
+            } else if (visible || reduced) {
+                openModalWithAnim('details-modal', true);   // رجوع/تقليل الحركة: بدون حركة
             } else {
-                openModalWithAnim('details-modal');
+                dm.style.opacity = '0';
+                dm.classList.remove('modal-ios-enter', 'modal-ios-exit');
+                openModalWithAnim('details-modal', true);
+                dtFadeIn(dm, 300);
             }
         }
         try { await dtLoadMedia(id, type, tok); } catch (e) { console.error(e); }
     }
 
+    function dtLoadFail(id, type, tok) {
+        const dm = document.getElementById('details-modal'), d = document.getElementById('m-desc');
+        if (!dm || !d) return;
+        dm.classList.remove('dt-wait', 'dt-titlewait');
+        d.textContent = 'تعذّر تحميل التفاصيل. اضغط هنا لإعادة المحاولة.';
+        d.style.cursor = 'pointer';
+        d.onclick = function () {
+            d.onclick = null; d.style.cursor = '';
+            d.innerHTML = '<span class="sk"></span><span class="sk"></span><span class="sk w60"></span>';
+            dm.classList.add('dt-wait');
+            const t2 = window._openTok;
+            dtLoadMedia(id, type, t2).catch(function (e) { console.error(e); });
+        };
+    }
     async function dtLoadMedia(id, type, tok) {
         const _bk = window._dtBackLoad; window._dtBackLoad = false;
-        const { det, vid, crd } = await dtFetchMedia(id, type);
+        let _r;
+        try { _r = await dtFetchMedia(id, type); }
+        catch (e) { if (tok === window._openTok) dtLoadFail(id, type, tok); return; }
+        const { det, vid, crd } = _r;
         if (tok !== window._openTok) return;   // المستخدم فتح شيئاً آخر بالأثناء
         requestAnimationFrame(() => document.getElementById('details-modal').classList.remove('dt-wait'));
 
@@ -3350,7 +3705,7 @@ window.alert = function(msg){
             const show = white => { if (tok !== window._openTok) return; _logoByKey.set(type + ':' + id, { src: lu, white: !!white }); const _lm = document.getElementById('m-logo'); _lm.src = lu; dmod.classList.toggle('logo-white', !!white); dmod.classList.add('has-logo'); (_lm.decode ? _lm.decode() : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(reveal)); };
             const li = new Image();
             li.crossOrigin = 'anonymous';
-            li.onload = () => {
+            const _proc = () => {
                 let white = false, src = null;
                 try {
                     const W = li.naturalWidth, H = li.naturalHeight;
@@ -3378,6 +3733,7 @@ window.alert = function(msg){
                 if (src && tok === window._openTok) { _logoByKey.set(type + ':' + id, { src: src, white: false }); const _lm = document.getElementById('m-logo'); _lm.src = src; dmod.classList.remove('logo-white'); dmod.classList.add('has-logo'); (_lm.decode ? _lm.decode() : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(reveal)); }
                 else show(white);
             };
+            li.onload = () => { const w = (window._dtAnimEnd || 0) - performance.now(); if (w > 0) setTimeout(_proc, w + 20); else _proc(); };
             li.onerror = () => { const l2 = new Image(); l2.onload = () => show(false); l2.onerror = reveal; l2.src = lu; };
             li.src = lu;
         }
@@ -3396,7 +3752,7 @@ window.alert = function(msg){
         setupListButton('alkabir_watched', 'btn-watched-toggle', det, type);
 
         // نعبّي الأقسام الثقيلة بعد ما تخلص حركة الفتح حتى ما تتقطع
-        { const wait = 110 - (performance.now() - (window._dtOpenAt || 0)); if (!_bk && wait > 0) await new Promise(r => setTimeout(r, wait)); if (tok !== window._openTok) return; }
+        { const _el = performance.now() - (window._dtOpenAt || 0), wait = _el > 60 ? (window._dtAnimEnd || 0) - performance.now() : 110 - _el; if (!_bk && wait > 0) await new Promise(r => setTimeout(r, wait)); if (tok !== window._openTok) return; }
         const yt = (vid.results || []).filter(v => v.site === 'YouTube');
         const isTr = v => v.type === 'Trailer' || v.type === 'Teaser';
         dtFillVideos('m-trailers', 'trailers-section', yt.filter(isTr).slice(0, 6), det, type);
@@ -3703,6 +4059,7 @@ window.alert = function(msg){
         }
         void el.offsetWidth;
         if (!noAnim) el.classList.add('modal-ios-enter');
+        if (!noAnim && id === 'actor-modal') setTimeout(function () { if (!el.classList.contains('modal-ios-exit')) el.classList.remove('modal-ios-enter'); }, 460);
         if (id !== 'player-modal') requestAnimationFrame(dtMotionProbe);
         document.body.style.overflow = 'hidden';
     }
@@ -4370,19 +4727,7 @@ window.alert = function(msg){
         refillT = setTimeout(() => { exitUntil = 0; }, 2500);
     });
 
-    // تحميل مسبق (بالخلفية) لتفاصيل أول الأعمال حتى تفتح فوراً
-    setTimeout(() => {
-        try {
-            if (navigator.connection && navigator.connection.saveData) return;
-            const ids = [];
-            (window._heroItems || []).slice(0, 5).forEach(m => ids.push([m.id, m.title ? 'movie' : 'tv']));
-            document.querySelectorAll('#top10-list .movie-card').forEach(c => {
-                const m = (c.getAttribute('onclick') || '').match(/openMedia\(\s*(\d+)\s*,\s*'(movie|tv)'/);
-                if (m && ids.length < 12) ids.push([m[1], m[2]]);
-            });
-            ids.forEach((x, i) => setTimeout(() => { try { dtFetchMedia(x[0], x[1]); } catch (e) {} }, i * 350));
-        } catch (e) {}
-    }, 3500);
+
 
     // رابط الشعار href="#" كان يضيف خطوة وهمية بالسجل
     const br = document.querySelector('.brand');
@@ -4390,5 +4735,46 @@ window.alert = function(msg){
 })();
 </script>
 
+
+
+
+<script id="poster-speed-js">
+(function () {
+    'use strict';
+    /* 1) تحميل صف البوسترات كاملاً قبل ما يوصله المستخدم (أفقياً وعمودياً) */
+    var rows = new WeakSet(), io = null;
+    function eagerRow(row) {
+        var n = 0;
+        row.querySelectorAll('img[loading="lazy"]').forEach(function (im) {
+            if (n++ < 6) { try { im.fetchPriority = 'high'; } catch (e) {} }
+            im.loading = 'eager';
+        });
+    }
+    if ('IntersectionObserver' in window) io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); eagerRow(e.target); } });
+    }, { rootMargin: '1600px 0px 1600px 0px' });
+
+    /* 2) ظهور ناعم فقط للصورة اللي لسا ما وصلت */
+    function wait(im) {
+        if (im.complete && im.naturalWidth) return;
+        im.classList.add('pw');
+        var off = function () { im.classList.remove('pw'); };
+        im.addEventListener('load', off, { once: true });
+        im.addEventListener('error', off, { once: true });
+        setTimeout(off, 5000);
+    }
+    function scan(root) {
+        if (!root || root.nodeType !== 1) return;
+        var cards = root.matches && root.matches('.movie-card') ? [root] : (root.querySelectorAll ? Array.prototype.slice.call(root.querySelectorAll('.movie-card')) : []);
+        cards.forEach(function (c) {
+            var im = c.querySelector('img'); if (im) wait(im);
+            var row = c.parentElement;
+            if (row && io && !rows.has(row)) { rows.add(row); io.observe(row); }
+        });
+    }
+    new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(scan); }); }).observe(document.body, { childList: true, subtree: true });
+    scan(document.body);
+})();
+</script>
 </body>
 </html>
