@@ -1638,7 +1638,13 @@
 #details-modal .dt-meta{min-height:19px}
 /* ===== بدون will-change دائم على النافذة ===== */
 #details-modal.modal-ios-enter{will-change:auto!important}
+/* الغلاف بنفس ارتفاع نهاية حركة البوستر حتى ما تصير صورة مزدوجة */
+#details-modal .dt-cover{inset:auto!important;top:0;left:0;right:0;height:var(--dt-h)!important}
+/* الشعار بدون فلتر: أبيض جاهز */
+#details-modal.logo-white #m-logo{filter:drop-shadow(0 6px 22px rgba(0,0,0,.7))}
+#details-modal #m-logo{transform:translateZ(0)}
 </style>
+
 </head>
 <body>
 
@@ -3341,7 +3347,7 @@ window.alert = function(msg){
             requestAnimationFrame(reveal);
         } else if (lg) {
             const lu = 'https://image.tmdb.org/t/p/w500' + lg.file_path;
-            const show = white => { if (tok !== window._openTok) return; _logoByKey.set(type + ':' + id, { src: lu, white: !!white }); document.getElementById('m-logo').src = lu; dmod.classList.toggle('logo-white', !!white); dmod.classList.add('has-logo'); requestAnimationFrame(reveal); };
+            const show = white => { if (tok !== window._openTok) return; _logoByKey.set(type + ':' + id, { src: lu, white: !!white }); const _lm = document.getElementById('m-logo'); _lm.src = lu; dmod.classList.toggle('logo-white', !!white); dmod.classList.add('has-logo'); (_lm.decode ? _lm.decode() : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(reveal)); };
             const li = new Image();
             li.crossOrigin = 'anonymous';
             li.onload = () => {
@@ -3366,9 +3372,10 @@ window.alert = function(msg){
                         cx.putImageData(img, 0, 0); src = cv.toDataURL('image/png');
                     } else if (!opaque) {
                         white = n > 0 && (sum / n) < 0.55 && (col / n) < 0.12;   // شعار شفاف غامق وبدون ألوان -> أبيض (الملوّن يبقى بألوانه)
+                        if (white) { for (let i = 0; i < px.length; i += 4) { px[i] = 255; px[i + 1] = 255; px[i + 2] = 255; } cx.putImageData(img, 0, 0); src = cv.toDataURL('image/png'); white = false; }
                     }
                 } catch (e) {}
-                if (src && tok === window._openTok) { _logoByKey.set(type + ':' + id, { src: src, white: false }); document.getElementById('m-logo').src = src; dmod.classList.remove('logo-white'); dmod.classList.add('has-logo'); requestAnimationFrame(reveal); }
+                if (src && tok === window._openTok) { _logoByKey.set(type + ':' + id, { src: src, white: false }); const _lm = document.getElementById('m-logo'); _lm.src = src; dmod.classList.remove('logo-white'); dmod.classList.add('has-logo'); (_lm.decode ? _lm.decode() : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(reveal)); }
                 else show(white);
             };
             li.onerror = () => { const l2 = new Image(); l2.onload = () => show(false); l2.onerror = reveal; l2.src = lu; };
