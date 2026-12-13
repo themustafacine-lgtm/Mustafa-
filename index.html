@@ -1606,19 +1606,39 @@
 .movie-card{transition:transform .1s ease-out!important}
 </style>
 <style id="top-fade-blur">
-/* ══════ تدرّج البار العلوي — بنفس أسلوب نتفلكس: تدرج داكن طويل وناعم بدون بلور (أخف وبلا وميض) ══════ */
-.top-header,.top-header.scrolled{background:none!important;border-bottom:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important}
-.top-header::before,.dt-topbar::before{display:none!important;content:none!important}
-.top-header::after,.dt-topbar::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--fh);pointer-events:none;z-index:-1;background:var(--scrim);transition:opacity .25s ease-out}
-.top-header{--fh:calc(100% + 64px);--scrim:linear-gradient(to bottom,rgba(6,6,8,0.800) 0%,rgba(6,6,8,0.791) 6%,rgba(6,6,8,0.766) 12%,rgba(6,6,8,0.726) 19%,rgba(6,6,8,0.675) 25%,rgba(6,6,8,0.614) 31%,rgba(6,6,8,0.547) 38%,rgba(6,6,8,0.475) 44%,rgba(6,6,8,0.400) 50%,rgba(6,6,8,0.325) 56%,rgba(6,6,8,0.253) 62%,rgba(6,6,8,0.186) 69%,rgba(6,6,8,0.125) 75%,rgba(6,6,8,0.074) 81%,rgba(6,6,8,0.034) 88%,rgba(6,6,8,0.009) 94%,rgba(6,6,8,0.000) 100%)}
-.top-header.scrolled{--fh:calc(100% + 26px);--scrim:linear-gradient(to bottom,rgba(6,6,8,0.960) 0%,rgba(6,6,8,0.960) 6%,rgba(6,6,8,0.960) 12%,rgba(6,6,8,0.960) 19%,rgba(6,6,8,0.960) 25%,rgba(6,6,8,0.960) 31%,rgba(6,6,8,0.960) 38%,rgba(6,6,8,0.957) 44%,rgba(6,6,8,0.910) 50%,rgba(6,6,8,0.815) 56%,rgba(6,6,8,0.685) 62%,rgba(6,6,8,0.536) 69%,rgba(6,6,8,0.381) 75%,rgba(6,6,8,0.236) 81%,rgba(6,6,8,0.115) 88%,rgba(6,6,8,0.031) 94%,rgba(6,6,8,0.000) 100%)}
-.dt-topbar{--fh:calc(var(--sat) + 120px);--scrim:linear-gradient(to bottom,rgba(6,6,8,0.720) 0%,rgba(6,6,8,0.712) 6%,rgba(6,6,8,0.689) 12%,rgba(6,6,8,0.654) 19%,rgba(6,6,8,0.607) 25%,rgba(6,6,8,0.553) 31%,rgba(6,6,8,0.492) 38%,rgba(6,6,8,0.427) 44%,rgba(6,6,8,0.360) 50%,rgba(6,6,8,0.293) 56%,rgba(6,6,8,0.228) 62%,rgba(6,6,8,0.167) 69%,rgba(6,6,8,0.112) 75%,rgba(6,6,8,0.066) 81%,rgba(6,6,8,0.031) 88%,rgba(6,6,8,0.008) 94%,rgba(6,6,8,0.000) 100%)}
+/* ══════ تمويه البار العلوي — تدرج ناعم فخم (smoothstep) ══════ */
+.top-header,.top-header.scrolled{background:none!important;border-bottom:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.top-header::before,.dt-topbar::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--fh);pointer-events:none;z-index:-1;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,1.000) 0%,rgba(0,0,0,0.980) 8%,rgba(0,0,0,0.926) 17%,rgba(0,0,0,0.844) 25%,rgba(0,0,0,0.741) 33%,rgba(0,0,0,0.624) 42%,rgba(0,0,0,0.500) 50%,rgba(0,0,0,0.376) 58%,rgba(0,0,0,0.259) 67%,rgba(0,0,0,0.156) 75%,rgba(0,0,0,0.074) 83%,rgba(0,0,0,0.020) 92%,rgba(0,0,0,0.000) 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,1.000) 0%,rgba(0,0,0,0.980) 8%,rgba(0,0,0,0.926) 17%,rgba(0,0,0,0.844) 25%,rgba(0,0,0,0.741) 33%,rgba(0,0,0,0.624) 42%,rgba(0,0,0,0.500) 50%,rgba(0,0,0,0.376) 58%,rgba(0,0,0,0.259) 67%,rgba(0,0,0,0.156) 75%,rgba(0,0,0,0.074) 83%,rgba(0,0,0,0.020) 92%,rgba(0,0,0,0.000) 100%)}
+.top-header::after,.dt-topbar::after{content:"";position:absolute;left:0;right:0;top:0;height:var(--fh);pointer-events:none;z-index:-1;background:linear-gradient(to bottom,rgba(6,6,8,0.940) 0%,rgba(6,6,8,0.922) 8%,rgba(6,6,8,0.870) 17%,rgba(6,6,8,0.793) 25%,rgba(6,6,8,0.696) 33%,rgba(6,6,8,0.586) 42%,rgba(6,6,8,0.470) 50%,rgba(6,6,8,0.354) 58%,rgba(6,6,8,0.244) 67%,rgba(6,6,8,0.147) 75%,rgba(6,6,8,0.070) 83%,rgba(6,6,8,0.018) 92%,rgba(6,6,8,0.000) 100%)}
+.top-header{--fh:calc(100% + 6px)}
+.top-header.scrolled{--fh:calc(100% + 14px)}
+.dt-topbar{--fh:calc(var(--sat) + 64px)}
+.dt-topbar::before{z-index:0}
 .dt-topbar::after{z-index:0}
 .dt-backpill,.dt-sq{z-index:1}
-/* ظهور الاسم/الشعار بنعومة بدل ما يطلع فجأة */
-#details-modal .dt-head>.dt-title,#details-modal .dt-head>#m-logo{transition:opacity .22s ease-out}
 </style>
 
+
+<style id="dt-flicker-fix">
+/* ===== تمويه موحّد: الرئيسية + التفاصيل بنفس الحجم والشكل ===== */
+.top-header,.top-header.scrolled,.dt-topbar{--fh:calc(var(--sat) + 68px)}
+.top-header::before,.dt-topbar::before{transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.top-header{transition:none!important}
+/* التفاصيل: التمويه يظهر بعد ما تخلص حركة الفتح (يمنع الرمشة) */
+.dt-topbar::before{transition:opacity .3s ease}
+#details-modal:not(.dt-settled) .dt-topbar::before{opacity:0}
+/* ===== لون الخلفية ينتقل بنعومة بدل القفزة ===== */
+@property --tint{syntax:'<color>';inherits:true;initial-value:#14110f}
+@property --tint2{syntax:'<color>';inherits:true;initial-value:#0a0908}
+#details-modal{transition:--tint .35s ease,--tint2 .35s ease}
+/* ===== حجز المساحة: ما تنزاح الأزرار لما توصل البيانات ===== */
+#details-modal .dt-desc{min-height:3.5em}
+#details-modal .dt-meta{min-height:19px}
+/* ===== بدون will-change دائم على النافذة ===== */
+#details-modal.modal-ios-enter{will-change:auto!important}
+</style>
 </head>
 <body>
 
@@ -2570,7 +2590,6 @@ window.alert = function(msg){
         const it = items[sw ? sw.realIndex : 0];
         if (!it) return;
         const t = it.title ? 'movie' : 'tv';
-        if (kind !== 'play') { try { dtPreloadImg(it.poster_path || it.backdrop_path); dtFetchMedia(it.id, t); } catch (e) {} }
         if (kind !== 'play' && (it.poster_path || it.backdrop_path)) window._tap = { img: 'https://image.tmdb.org/t/p/w342' + (it.poster_path || it.backdrop_path), title: it.title || it.name || '' };
         if (kind === 'play') quickPlay(it.id, t); else openMedia(it.id, t);
     }
@@ -2624,7 +2643,6 @@ window.alert = function(msg){
         });
 
         window._heroItems = heroItems;
-        try { if (!(navigator.connection && navigator.connection.saveData)) heroItems.slice(0, 6).forEach((m, i) => { const p = m.poster_path || m.backdrop_path; if (p) setTimeout(() => dtPreloadImg(p), 400 + i * 300); }); } catch (e) {}
         if (!document.getElementById('hero-fixed-btns')) {
             const fx = document.createElement('div');
             fx.id = 'hero-fixed-btns';
@@ -2877,7 +2895,13 @@ window.alert = function(msg){
             if (!path) { hero.removeAttribute('src'); hero.style.opacity = '0'; }
             else {
                 const url = 'https://image.tmdb.org/t/p/' + (det.poster_path ? 'w780' : 'w1280') + path;
-                dtSetHero(hero, url);
+                hero.dataset.want = url;
+                if (hero.getAttribute('src') !== url) {
+                    const im = new Image(); im.decoding = 'async';
+                    im.onload = () => { const go = () => { if (hero.dataset.want === url) { hero.src = url; hero.style.opacity = '1'; } }; (im.decode ? im.decode().then(go, go) : go()); };
+                    im.src = url;
+                    if (!hero.getAttribute('src')) setTimeout(() => { if (hero.dataset.want === url && !hero.getAttribute('src')) { hero.src = url; hero.style.opacity = '1'; } }, 1500);
+                } else hero.style.opacity = '1';
                 dtTint(path);
             }
         }
@@ -3005,67 +3029,34 @@ window.alert = function(msg){
         const m = document.getElementById('details-modal');
         if (!m) return;
         const rows = () => m.querySelectorAll('#m-actors, #m-similar, #m-trailers, #m-bonus, #m-photos');
-        const go = () => { const y = window._dtRestore || 0; m.scrollTop = y; const bx = window._dtRestoreX || {}; rows().forEach(r => { r.scrollLeft = bx[r.id] || 0; }); };
+        const t0 = performance.now(); const go = () => { if (m._ut && m._ut > t0) return; const y = window._dtRestore || 0; m.scrollTop = y; const bx = window._dtRestoreX || {}; rows().forEach(r => { r.scrollLeft = bx[r.id] || 0; }); };
+        if (!m._utBound) { m._utBound = 1; ['touchstart','wheel'].forEach(ev => m.addEventListener(ev, () => { m._ut = performance.now(); }, { passive: true })); }
         go(); requestAnimationFrame(go); setTimeout(go, 120); setTimeout(go, 500);
     }
     // ── كاش + طلب واحد بدل ثلاثة + تحميل مسبق عند اللمس ──
     const _mediaCache = new Map();
     const _mediaDone = new Set();
     const _mediaData = new Map();
-    const _hiPromise = new Map(), _hiReady = new Set(), _imgReady = new Set();
+    const _hiPromise = new Map(), _hiReady = new Set();
     function dtHi(path) {
         if (!path) return Promise.resolve(null);
         let p = _hiPromise.get(path);
         if (!p) {
             const u = 'https://image.tmdb.org/t/p/w780' + path, im = new Image();
             im.src = u;
-            p = (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).then(() => { _hiReady.add(path); _imgReady.add(u); return u; }, () => null);
+            p = (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; })).then(() => { _hiReady.add(path); return u; }, () => null);
             _hiPromise.set(path, p);
         }
         return p;
     }
     function dtPreloadImg(path) { if (path) dtHi(path); }
     function dtBestSrc(u) { const m = (u || '').match(/\/t\/p\/w\d+(\/[^?]+)/); return (m && _hiReady.has(m[1])) ? 'https://image.tmdb.org/t/p/w780' + m[1] : u; }
-    // ── عرض البوستر بدون وميض: نفكّ الترميز أولاً، وبعدها نبدّل الصورة بلحظة وحدة ──
-    function dtIsReady(u) { if (!u) return false; if (_imgReady.has(u)) return true; const m = u.match(/\/t\/p\/w780(\/[^?]+)/); return !!(m && _hiReady.has(m[1])); }
-    function dtWarm(u) {
-        return new Promise(res => {
-            const im = new Image(); im.decoding = 'async'; im.src = u;
-            const ok = () => { _imgReady.add(u); res(true); };
-            if (im.decode) im.decode().then(ok, () => res(false)); else { im.onload = ok; im.onerror = () => res(false); }
-        });
-    }
-    function dtHeroInstant(hero) { hero.style.transition = 'none'; hero.style.opacity = '1'; void hero.offsetWidth; hero.style.transition = ''; }
-    function dtSetHero(hero, url) {
-        hero.dataset.want = url;
-        const apply = inst => {
-            if (hero.dataset.want !== url) return;
-            if (hero.getAttribute('src') !== url) hero.src = url;
-            if (inst) dtHeroInstant(hero); else hero.style.opacity = '1';
-        };
-        if (hero.getAttribute('src') === url) { hero.style.opacity = '1'; return; }
-        if (dtIsReady(url)) return apply(true);
-        const to = setTimeout(() => apply(false), 1400);
-        dtWarm(url).then(() => { clearTimeout(to); apply(false); });
-    }
-    // عمل بدون بطاقة نبدأ منها (إشعار، استرجاع...): طلب خفيف جداً للبوستر بدل انتظار الطلب الثقيل
-    function dtQuickPoster(id, type) {
-        const tok = window._openTok;
-        fetch('https://api.themoviedb.org/3/' + type + '/' + id + '?api_key=' + API_KEY + '&language=ar-SA')
-            .then(r => r.json()).then(d => {
-                if (tok !== window._openTok || !d) return;
-                const p = d.poster_path || d.backdrop_path; if (!p) return;
-                const hero = document.getElementById('m-bgimg'); if (!hero || hero.getAttribute('src')) return;
-                dtSetHero(hero, 'https://image.tmdb.org/t/p/' + (d.poster_path ? 'w780' : 'w1280') + p);
-                dtTint(p);
-            }).catch(() => {});
-    }
     function dtFetchMedia(id, type) {
         const key = type + ':' + id;
         if (_mediaCache.has(key)) return _mediaCache.get(key);
         const pr = fetch('https://api.themoviedb.org/3/' + type + '/' + id + '?api_key=' + API_KEY + '&language=ar-SA&append_to_response=videos,credits,images,recommendations&include_video_language=en,ar,null&include_image_language=ar,en,null')
             .then(r => r.json())
-            .then(det => { _mediaDone.add(key); _mediaData.set(key, det); dtPreloadImg(det.poster_path || det.backdrop_path); return { det: det, vid: det.videos || { results: [] }, crd: det.credits || { cast: [] } }; });
+            .then(det => { _mediaDone.add(key); _mediaData.set(key, det); dtPreloadImg(det.backdrop_path || det.poster_path); return { det: det, vid: det.videos || { results: [] }, crd: det.credits || { cast: [] } }; });
         pr.catch(() => _mediaCache.delete(key));
         _mediaCache.set(key, pr);
         if (_mediaCache.size > 40) _mediaCache.delete(_mediaCache.keys().next().value);
@@ -3079,7 +3070,6 @@ window.alert = function(msg){
         const m = (c.getAttribute('onclick') || '').match(/openMedia\(\s*'?(\d+)'?\s*,\s*'(movie|tv)'/);
         const img = c.querySelector('img');
         window._tap = { img: img ? img.currentSrc || img.src : '', title: (c.querySelector('p, h3') || {}).textContent || '', el: img || null, t: performance.now() };
-        if (img && img.complete && img.naturalWidth) _imgReady.add(img.currentSrc || img.src);
         const pm = window._tap.img.match(/\/t\/p\/w\d+(\/[^?]+)/);
         if (pm) { dtPreloadImg(pm[1]); dtTintCompute(pm[1], function () {}); }   // نبدأ تحميل البوستر الكبير واللون لحظة اللمس
         if (m) dtFetchMedia(m[1], m[2]);
@@ -3112,13 +3102,9 @@ window.alert = function(msg){
         { const pm0 = ((t.img || '').match(/\/t\/p\/w\d+(\/[^?]+)/) || [])[1]; if (pm0) dtTint(pm0); }
         const hero = $('m-bgimg');
         if (hero) {
-            const want = t.img ? dtBestSrc(t.img) : '';
-            hero.dataset.want = want;
-            // نمسح بوستر العمل السابق فوراً (بدون أنيميشن) حتى ما يظهر لحظة بالغلط
-            if (!want || (hero.getAttribute('src') !== want && !dtIsReady(want))) {
-                hero.style.transition = 'none'; hero.style.opacity = '0'; hero.removeAttribute('src'); void hero.offsetWidth; hero.style.transition = '';
-            }
-            if (want) dtSetHero(hero, want); else dtQuickPoster(id0, type0);
+            hero.dataset.want = '';
+            if (t.img) { hero.src = dtBestSrc(t.img); hero.style.opacity = '1'; }
+            else { hero.removeAttribute('src'); hero.style.opacity = '0'; }
         }
         const _lc0 = window._dtBackLoad && _logoByKey.get(type0 + ':' + id0);   // رجوع: نخلي الشعار ظاهر بدون ما يختفي
         if (_lc0) {
@@ -3205,7 +3191,7 @@ window.alert = function(msg){
             const hero = document.getElementById('m-bgimg');
             if (pm && _hiReady.has(pm) && hero) {
                 const u = 'https://image.tmdb.org/t/p/w780' + pm;
-                if (hero.getAttribute('src') !== u) { dtSetHero(hero, u); try { if (hero.decode) await hero.decode(); } catch (e) {} }
+                if (hero.getAttribute('src') !== u) { hero.src = u; hero.style.opacity = '1'; try { if (hero.decode) await hero.decode(); } catch (e) {} }
             }
             if (tok !== window._openTok) return;
             dtGhostFade(Math.max(0, D * 0.6 - (performance.now() - (window._dtGhostT0 || 0))), 110);
@@ -3273,6 +3259,8 @@ window.alert = function(msg){
         window._dtCur = { id: id, type: type };
         try { sessionStorage.setItem('alkabir_open_media', JSON.stringify({ id: id, type: type })); } catch (e) {}
         dm.style.setProperty('--dt-h', dtStageH() + 'px');
+        dm.classList.remove('dt-settled'); clearTimeout(window._dtSettleT);
+        window._dtSettleT = setTimeout(() => { if (tok === window._openTok) dm.classList.add('dt-settled'); }, 520);
 
         const tap = window._tap; window._tap = null;
         const fresh = !!(tap && tap.el && (performance.now() - tap.t) < 1500);
