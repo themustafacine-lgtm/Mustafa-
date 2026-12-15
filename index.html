@@ -1718,7 +1718,7 @@
             <div class="notif-dot" id="notif-dot" style="display:none"></div>
             <div class="notif-badge" id="notif-badge" style="display:none">0</div>
         </div>
-        <div class="header-avatar">M</div>
+        <div class="header-avatar" id="header-avatar" role="button" aria-label="الحساب" onclick="openAcct()">M</div>
     </div>
     <div id="header-back-btn" class="ios-back-btn" style="display:none;" onclick="closeViewMore()">
         <i class="fas fa-chevron-right"></i>
@@ -4533,5 +4533,238 @@ window.alert = function(msg){
   }
 })();
 </script>
+<!-- ===================== ACCOUNT + CLOUD SYNC (Firebase) ===================== -->
+<style id="acct-css">
+#header-avatar{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#header-avatar.acct-on{box-shadow:0 0 0 2px #2ecc71!important}
+#acct-ov{position:fixed;inset:0;z-index:99999;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);direction:rtl;font-family:inherit}
+#acct-ov.on{display:flex}
+#acct-box{width:100%;max-width:460px;background:#141414;border:1px solid rgba(255,255,255,.08);border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px));color:#fff;max-height:92vh;overflow:auto}
+@media(min-width:600px){#acct-ov{align-items:center}#acct-box{border-radius:22px}}
+#acct-box h3{margin:0 0 4px;font-size:20px;font-weight:800}
+#acct-box .sub{margin:0 0 16px;font-size:13px;opacity:.6;line-height:1.7}
+.acct-tabs{display:flex;gap:6px;background:#1f1f1f;border-radius:12px;padding:4px;margin-bottom:14px}
+.acct-tabs button{flex:1;border:0;background:transparent;color:#bbb;padding:10px;border-radius:9px;font-size:14px;font-weight:700;font-family:inherit}
+.acct-tabs button.on{background:#E50914;color:#fff}
+#acct-box input{width:100%;box-sizing:border-box;background:#1f1f1f;border:1px solid #2c2c2c;color:#fff;border-radius:12px;padding:14px;font-size:16px;margin-bottom:10px;direction:ltr;text-align:left;font-family:inherit;outline:none}
+#acct-box input:focus{border-color:#E50914}
+.acct-main{width:100%;border:0;background:#E50914;color:#fff;border-radius:12px;padding:14px;font-size:16px;font-weight:800;font-family:inherit}
+.acct-main:disabled{opacity:.5}
+.acct-sec{width:100%;border:1px solid #333;background:transparent;color:#fff;border-radius:12px;padding:13px;font-size:15px;font-weight:700;font-family:inherit;margin-top:10px}
+.acct-link{display:block;margin:12px auto 0;background:none;border:0;color:#9ab;font-size:13px;font-family:inherit}
+#acct-msg{min-height:18px;font-size:13px;margin:2px 0 10px;color:#ff6b73;line-height:1.6}
+#acct-msg.ok{color:#4cd98a}
+.acct-close{float:left;border:0;background:#222;color:#fff;width:32px;height:32px;border-radius:50%;font-size:16px}
+.acct-card{background:#1f1f1f;border-radius:14px;padding:14px;margin:6px 0 14px;font-size:14px;line-height:1.9}
+.acct-card b{direction:ltr;unicode-bidi:embed}
+</style>
+
+<div id="acct-ov" onclick="if(event.target===this)closeAcct()">
+  <div id="acct-box" role="dialog" aria-modal="true">
+    <button class="acct-close" onclick="closeAcct()" aria-label="إغلاق">✕</button>
+    <div id="acct-out">
+      <h3>حسابك</h3>
+      <p class="sub">سجّل دخولك حتى تنحفظ المفضلة ومشاهدة لاحقاً وتقدّم المشاهدة وتنزامن بين الموقع والتطبيق.</p>
+      <div class="acct-tabs">
+        <button id="acct-t-in" class="on" onclick="acctMode('in')">تسجيل الدخول</button>
+        <button id="acct-t-up" onclick="acctMode('up')">حساب جديد</button>
+      </div>
+      <input id="acct-email" type="email" inputmode="email" autocomplete="email" placeholder="البريد الإلكتروني">
+      <input id="acct-pass" type="password" autocomplete="current-password" placeholder="كلمة المرور (6 أحرف على الأقل)">
+      <div id="acct-msg"></div>
+      <button id="acct-go" class="acct-main" onclick="acctSubmit()">دخول</button>
+      <button id="acct-forgot" class="acct-link" onclick="acctReset()">نسيت كلمة المرور؟</button>
+    </div>
+    <div id="acct-in" style="display:none">
+      <h3>أهلاً بيك 👋</h3>
+      <p class="sub">المزامنة شغّالة، أي تغيير تسويه يظهر على باقي أجهزتك.</p>
+      <div class="acct-card">الحساب: <b id="acct-who"></b><br><span id="acct-status">جارِ المزامنة…</span></div>
+      <button class="acct-sec" onclick="acctSyncNow()">مزامنة الآن</button>
+      <button class="acct-sec" style="color:#ff6b73;border-color:#4a1d22" onclick="acctLogout()">تسجيل الخروج</button>
+    </div>
+  </div>
+</div>
+
+<script id="acct-js">
+(function(){
+  /* ====== 1) ضع إعدادات مشروع Firebase هنا (Project settings > Your apps > Web) ====== */
+  var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyD3Spk2GG149AzFs1xJnhpuxHLWE1Ml68A",
+    authDomain: "mustafa-al-kabir.firebaseapp.com",
+    projectId: "mustafa-al-kabir",
+    storageBucket: "mustafa-al-kabir.firebasestorage.app",
+    messagingSenderId: "357521980974",
+    appId: "1:357521980974:web:27e2a1113bc33d3230a9bf"
+  };
+  /* ================================================================================ */
+
+  var CONFIGURED = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.indexOf('YOUR_') !== 0;
+  var KEYS = ['alkabir_favs','alkabir_later','alkabir_watched','alkabir_progress','alkabir_eps'];
+  var FIELD = {alkabir_favs:'favs',alkabir_later:'later',alkabir_watched:'watched',alkabir_progress:'progress',alkabir_eps:'eps'};
+  var OBJ_KEYS = {alkabir_progress:1, alkabir_eps:1};
+  var $ = function(i){return document.getElementById(i);};
+
+  var user=null, auth=null, db=null, ref=null, unsub=null, ready=false, applying=false;
+  var dirty={}, timer=null, mode='in';
+
+  /* ---------- واجهة ---------- */
+  window.openAcct = function(){
+    if(!CONFIGURED){ alert('ميزة الحساب غير مفعّلة بعد: ضع إعدادات Firebase داخل الكود.'); return; }
+    $('acct-ov').classList.add('on'); paint();
+  };
+  window.closeAcct = function(){ $('acct-ov').classList.remove('on'); };
+  window.acctMode = function(m){
+    mode=m; $('acct-t-in').classList.toggle('on',m==='in'); $('acct-t-up').classList.toggle('on',m==='up');
+    $('acct-go').textContent = m==='in'?'دخول':'إنشاء الحساب';
+    $('acct-pass').autocomplete = m==='in'?'current-password':'new-password';
+    $('acct-forgot').style.display = m==='in'?'block':'none'; msg('');
+  };
+  function msg(t,ok){ var m=$('acct-msg'); m.textContent=t||''; m.classList.toggle('ok',!!ok); }
+  function errAr(e){
+    var c=(e&&e.code)||'';
+    var map={'auth/invalid-email':'البريد الإلكتروني غير صحيح.','auth/user-not-found':'ما كو حساب بهذا البريد.','auth/wrong-password':'كلمة المرور غلط.','auth/invalid-credential':'البريد أو كلمة المرور غلط.','auth/email-already-in-use':'هذا البريد مسجّل من قبل، جرّب تسجيل الدخول.','auth/weak-password':'كلمة المرور ضعيفة (6 أحرف على الأقل).','auth/too-many-requests':'محاولات كثيرة، انتظر شوي وجرّب مرة ثانية.','auth/network-request-failed':'مشكلة بالإنترنت.','auth/missing-password':'اكتب كلمة المرور.'};
+    return map[c]||('صار خطأ: '+(c||e));
+  }
+  function paint(){
+    $('acct-out').style.display = user?'none':'block';
+    $('acct-in').style.display  = user?'block':'none';
+    if(user){ $('acct-who').textContent=user.email; }
+    var av=$('header-avatar');
+    if(av){ av.classList.toggle('acct-on',!!user); av.textContent = user ? (user.email||'M').charAt(0).toUpperCase() : 'M'; }
+  }
+  function status(t){ var s=$('acct-status'); if(s) s.textContent=t; }
+
+  window.acctSubmit = async function(){
+    var email=$('acct-email').value.trim(), pass=$('acct-pass').value;
+    if(!email||!pass){ msg('اكتب البريد وكلمة المرور.'); return; }
+    var b=$('acct-go'); b.disabled=true; msg('');
+    try{
+      if(mode==='in') await auth.signInWithEmailAndPassword(email,pass);
+      else await auth.createUserWithEmailAndPassword(email,pass);
+      $('acct-pass').value='';
+    }catch(e){ msg(errAr(e)); }
+    b.disabled=false;
+  };
+  window.acctReset = async function(){
+    var email=$('acct-email').value.trim();
+    if(!email){ msg('اكتب بريدك أولاً ثم اضغط «نسيت كلمة المرور».'); return; }
+    try{ await auth.sendPasswordResetEmail(email); msg('أرسلنا رابط إعادة التعيين لبريدك.',true); }
+    catch(e){ msg(errAr(e)); }
+  };
+  window.acctLogout = async function(){
+    if(!confirm('تسجيل الخروج؟ بياناتك محفوظة بحسابك وترجع لما تدخل مرة ثانية.')) return;
+    try{ await flush(); }catch(e){}
+    await auth.signOut();
+  };
+  window.acctSyncNow = async function(){ status('جارِ المزامنة…'); try{ await pullAndMerge(); await flush(); status('✓ تمت المزامنة'); }catch(e){ status('تعذّرت المزامنة: '+(e.code||e)); } };
+
+  /* ---------- أدوات ---------- */
+  function read(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+  var _set = Storage.prototype.setItem, _rem = Storage.prototype.removeItem;
+  function writeLocal(k,v){ applying=true; try{ _set.call(localStorage,k,typeof v==='string'?v:JSON.stringify(v)); }finally{ applying=false; } }
+  function itemKey(x){ return (x.type||'')+'_'+x.id; }
+
+  function mergeLists(remote,local){          // الدمج لأول مرة: الاتحاد
+    var out=(remote||[]).slice(), seen={};
+    out.forEach(function(x){ seen[itemKey(x)]=1; });
+    (local||[]).forEach(function(x){ if(!seen[itemKey(x)]) out.push(x); });
+    return out;
+  }
+  function mergeObjs(remote,local){           // لكل عنصر: الأحدث يفوز
+    var out=Object.assign({},remote||{});
+    Object.keys(local||{}).forEach(function(k){
+      var a=out[k], b=local[k];
+      var ta=a&&(a.updatedAt||a.t||0), tb=b&&(b.updatedAt||b.t||0);
+      if(!a || tb>ta) out[k]=b;
+    });
+    return out;
+  }
+  function refreshUI(){
+    try{
+      if(!$('library-tabs-container').classList.contains('hidden') && typeof renderSavedList==='function') renderSavedList(currentActiveLibraryKey);
+      if(typeof dtDecorateAll==='function') dtDecorateAll();
+    }catch(e){}
+  }
+
+  /* ---------- سحب ودمج ---------- */
+  async function pullAndMerge(){
+    var snap=await ref.get(), d=snap.exists?snap.data():{};
+    KEYS.forEach(function(k){
+      var rem = d[FIELD[k]] ? JSON.parse(d[FIELD[k]]) : null;
+      var loc = read(k);
+      var merged = OBJ_KEYS[k] ? mergeObjs(rem,loc) : mergeLists(rem,loc);
+      var s=JSON.stringify(merged);
+      if(s!==localStorage.getItem(k)) writeLocal(k,s);
+      dirty[k]=1;
+    });
+    refreshUI();
+    schedule(300);
+  }
+
+  /* ---------- رفع ---------- */
+  function schedule(ms){ clearTimeout(timer); timer=setTimeout(function(){ flush().catch(function(){}); }, ms||2000); }
+  async function flush(){
+    if(!user||!ref) return;
+    var ks=Object.keys(dirty); if(!ks.length) return;
+    var data={updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    ks.forEach(function(k){ data[FIELD[k]]=localStorage.getItem(k)|| (OBJ_KEYS[k]?'{}':'[]'); });
+    dirty={};
+    try{ await ref.set(data,{merge:true}); status('✓ آخر مزامنة: '+new Date().toLocaleTimeString('ar')); }
+    catch(e){ ks.forEach(function(k){dirty[k]=1;}); status('بانتظار الإنترنت…'); throw e; }
+  }
+
+  /* اعتراض الكتابة على localStorage لمفاتيح المزامنة */
+  Storage.prototype.setItem=function(k,v){ _set.apply(this,arguments); track(this,k); };
+  Storage.prototype.removeItem=function(k){ _rem.apply(this,arguments); track(this,k); };
+  function track(st,k){ if(st===localStorage && user && ready && !applying && KEYS.indexOf(k)>-1){ dirty[k]=1; schedule(); } }
+
+  /* ---------- استماع للتغييرات من الأجهزة الأخرى ---------- */
+  function listen(){
+    unsub=ref.onSnapshot(function(snap){
+      if(!snap.exists || snap.metadata.hasPendingWrites) return;
+      var d=snap.data(), changed=false;
+      KEYS.forEach(function(k){
+        var raw=d[FIELD[k]]; if(!raw) return;
+        var rem=JSON.parse(raw), s;
+        if(OBJ_KEYS[k]) s=JSON.stringify(mergeObjs(rem,read(k))); else s=raw;
+        if(s!==localStorage.getItem(k)){ writeLocal(k,s); changed=true; }
+      });
+      if(changed) refreshUI();
+    });
+  }
+
+  /* ---------- تشغيل Firebase ---------- */
+  function load(src){ return new Promise(function(res,rej){ var s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+  function pageReady(){ return new Promise(function(r){ if(document.readyState!=='loading') r(); else document.addEventListener('DOMContentLoaded',r); }); }
+
+  (async function init(){
+    await pageReady();
+    var av=$('header-avatar'); if(!av) return;
+    if(!CONFIGURED) return;                       // بدون إعدادات: الموقع يشتغل مثل قبل
+    try{
+      var v='10.12.2', base='https://www.gstatic.com/firebasejs/'+v+'/';
+      await load(base+'firebase-app-compat.js');
+      await Promise.all([load(base+'firebase-auth-compat.js'),load(base+'firebase-firestore-compat.js')]);
+      firebase.initializeApp(FIREBASE_CONFIG);
+      auth=firebase.auth(); auth.languageCode='ar'; db=firebase.firestore();
+      acctMode('in');
+      auth.onAuthStateChanged(async function(u){
+        if(unsub){ unsub(); unsub=null; }
+        ready=false;
+        if(u){
+          user=u; ref=db.collection('users').doc(u.uid); paint(); status('جارِ المزامنة…');
+          try{ await pullAndMerge(); ready=true; await flush(); listen(); status('✓ متزامن'); }
+          catch(e){ ready=true; status('تعذّرت المزامنة: '+(e.code||e)); }
+        }else{
+          if(user){ KEYS.forEach(function(k){ _rem.call(localStorage,k); }); refreshUI(); }   // تنظيف الجهاز عند الخروج
+          user=null; ref=null; dirty={}; paint();
+        }
+      });
+    }catch(e){ console.warn('Firebase failed to load',e); }
+  })();
+})();
+</script>
+<!-- =================== END ACCOUNT + CLOUD SYNC =================== -->
+
 </body>
 </html>
