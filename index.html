@@ -3166,14 +3166,15 @@ window.alert = function(msg){
     // آخر بطاقة ضغطها المستخدم (نعرض صورتها فوراً قبل وصول البيانات)
     window._tap = null;
     function dtGrabTap(e) {
-        const c = e.target.closest && e.target.closest('.movie-card, .dt-poster, .hero-btn-info');
+        const c = e.target.closest && e.target.closest('.movie-card, .dt-poster, .hero-btn-info, .lp-card');
         if (!c) return;
         const m = (c.getAttribute('onclick') || '').match(/openMedia\(\s*'?(\d+)'?\s*,\s*'(movie|tv)'/);
         const img = c.querySelector('img');
-        window._tap = { img: img ? img.currentSrc || img.src : '', title: (c.querySelector('p, h3') || {}).textContent || '', el: img || null, t: performance.now() };
+        window._tap = { img: img ? img.currentSrc || img.src : '', title: (c.querySelector('p, h3, .lp-name') || {}).textContent || '', el: img || null, t: performance.now() };
         const pm = window._tap.img.match(/\/t\/p\/w\d+(\/[^?]+)/);
         if (pm) { dtPreloadImg(pm[1]); dtTintCompute(pm[1], function () {}); }   // نبدأ تحميل البوستر الكبير واللون لحظة اللمس
         if (m) dtFetchMedia(m[1], m[2]);
+        else if (c.dataset.pre) { const [ty, i] = c.dataset.pre.split(':'); dtFetchMedia(i, ty).catch(() => {}); }
     }
     document.addEventListener('touchstart', dtGrabTap, { passive: true });
     document.addEventListener('pointerdown', dtGrabTap, { passive: true });
@@ -3244,7 +3245,7 @@ window.alert = function(msg){
         });
         const seen = new WeakSet();
         let t = 0;
-        const scan = () => { t = 0; document.querySelectorAll('.movie-card, .dt-poster, .hero-btn-info').forEach(c => { if (!seen.has(c)) { seen.add(c); io.observe(c); } }); };
+        const scan = () => { t = 0; document.querySelectorAll('.movie-card, .dt-poster, .hero-btn-info, .lp-card').forEach(c => { if (!seen.has(c)) { seen.add(c); io.observe(c); } }); };
         new MutationObserver(() => { if (!t) t = setTimeout(scan, 300); }).observe(document.body, { childList: true, subtree: true });
         scan();
     })();
@@ -3388,7 +3389,7 @@ window.alert = function(msg){
             const logo = lg && new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = im.onerror = r; im.src = 'https://image.tmdb.org/t/p/w500' + lg.file_path; });
             return Promise.all([logo, dtHi(det.backdrop_path || det.poster_path)]).then(() => _readyKeys.add(type + ':' + id));
         });
-        return Promise.race([load.catch(() => {}), new Promise(r => setTimeout(r, 100))]);
+        return Promise.race([load.catch(() => {}), new Promise(r => setTimeout(r, 50))]);
     }
     // الصفحة تبقى خارج الشاشة حتى يظهر الاسم وتكتمل الصور، ثم تنزلق كاملة
     function dtHold(dm, tok) {
@@ -3399,7 +3400,7 @@ window.alert = function(msg){
             if (tok !== window._openTok) return;
             const imgs = ['m-bgimg', 'm-logo'].map(i => document.getElementById(i));
             const ready = !dm.classList.contains('dt-titlewait') && !dm.classList.contains('dt-wait') && imgs.every(i => !i || !i.getAttribute('src') || i.complete);
-            if (ready || performance.now() - t0 > 80) requestAnimationFrame(() => dm.classList.remove('dt-hold'));
+            if (ready || performance.now() - t0 > 40) requestAnimationFrame(() => dm.classList.remove('dt-hold'));
             else requestAnimationFrame(check);
         };
         requestAnimationFrame(check);
@@ -4592,8 +4593,8 @@ window.alert = function(msg){
     }
     if(!list.length){ body.innerHTML='<div class="lp-empty"><p>لا توجد أعمال في هذا التصنيف.</p></div>'; return; }
     body.innerHTML='<div class="lp-grid">'+list.map(function(m){
-      var img=m.poster_path?'<img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342'+esc(m.poster_path)+'" alt="">':'';
-      return '<div class="lp-card" data-id="'+esc(m.id)+'" data-type="'+esc(m.type)+'">'+
+      var img=m.poster_path?'<img decoding="async" src="https://image.tmdb.org/t/p/w342'+esc(m.poster_path)+'" alt="">':'';
+      return '<div class="lp-card" data-id="'+esc(m.id)+'" data-type="'+esc(m.type)+'" data-pre="'+esc(m.type)+':'+esc(m.id)+'">'+
         '<div class="lp-poster">'+img+'<div class="lp-rm" data-rm="1" role="button" aria-label="إزالة من القائمة"><i class="fas fa-check"></i></div></div>'+
         '<div class="lp-name">'+esc(m.title)+'</div><div class="lp-kind">'+(m.type==='tv'?'مسلسل':'فيلم')+'</div></div>';
     }).join('')+'</div>';
@@ -4864,7 +4865,7 @@ window.alert = function(msg){
 #details-modal .dt-cover::after{background:linear-gradient(180deg,rgba(0,0,0,.38) 0,rgba(0,0,0,0) 17%,rgba(0,0,0,0) 38%,rgba(0,0,0,.4) 58%,rgba(0,0,0,.78) 80%,var(--tint) 100%)!important}
 @keyframes dtSlideIn{from{opacity:0;transform:translate3d(-100%,0,0);border-radius:0 38px 38px 0}85%{border-radius:0 38px 38px 0}to{opacity:1;transform:translate3d(0,0,0);border-radius:0}}
 @keyframes dtSlideOut{from{opacity:1;transform:translate3d(0,0,0);border-radius:0}15%{border-radius:0 38px 38px 0}to{opacity:0;transform:translate3d(-100%,0,0);border-radius:0 38px 38px 0}}
-#details-modal.modal-ios-enter{animation:dtSlideIn .28s cubic-bezier(.32,.72,0,1) both!important;will-change:transform,opacity;box-shadow:18px 0 40px rgba(0,0,0,.55)}
+#details-modal.modal-ios-enter{animation:dtSlideIn .22s cubic-bezier(.32,.72,0,1) both!important;will-change:transform,opacity;box-shadow:18px 0 40px rgba(0,0,0,.55)}
 #details-modal.modal-ios-exit{animation:dtSlideOut .42s cubic-bezier(.32,.72,0,1) both!important;pointer-events:none;box-shadow:18px 0 40px rgba(0,0,0,.55)}
 @keyframes dtRise{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:none}}
 @keyframes dtFadeV2{from{opacity:0}to{opacity:1}}
@@ -4881,6 +4882,9 @@ window.alert = function(msg){
 .dt-cast{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #home-page.quick-back:not(.hidden){animation:dtFadeV2 .15s linear both!important}
 #header-back-btn,.movie-card,.dt-poster,.hero-btn-info,.nav-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#later-page.modal-ios-enter{animation:dtFadeV2 .1s ease-out both!important}
+#later-btn,.lp-card,.lp-back{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lp-card:active{transform:scale(.96);transition:transform .06s}
 </style>
 </body>
 </html>
