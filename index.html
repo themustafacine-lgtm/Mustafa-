@@ -2141,7 +2141,7 @@ window.alert = function(msg){
 /* كاش لطلبات TMDB الثابتة (الصفحة الرئيسية/التصنيفات/المشابه): تفتح فوراً من التخزين وتتحدّث بالخلفية */
 (function () {
     const _f = window.fetch.bind(window), mem = new Map();
-    const FRESH = 6 * 3600e3, MAXAGE = 24 * 3600e3, PFX = 'tmdbc2:';
+    const FRESH = 6 * 3600e3, MAXAGE = 7 * 24 * 3600e3, PFX = 'tmdbc2:';
     const OK = /^https:\/\/api\.themoviedb\.org\/3\/(trending|discover|movie\/(popular|now_playing|top_rated|upcoming)|tv\/(popular|top_rated|on_the_air|airing_today)|(movie|tv)\/\d+\/recommendations)/;
     const keyOf = u => PFX + u.replace(/([?&])api_key=[^&]*&?/, '$1');
     function prune() { try { Object.keys(localStorage).forEach(k => { if (k.indexOf(PFX) === 0) localStorage.removeItem(k); }); } catch (e) {} }
@@ -3104,6 +3104,7 @@ window.alert = function(msg){
             list.forEach(m => {
                 const d = document.createElement('div');
                 d.className = 'dt-poster';
+                d.dataset.pre = (m.media_type || type) + ':' + m.id;
                 d.onclick = () => openMedia(m.id, m.media_type || type);
                 d.innerHTML = '<img decoding="async" src="https://image.tmdb.org/t/p/w342' + m.poster_path + '" alt="">' + (m.vote_average ? '<span>★ ' + m.vote_average.toFixed(1) + '</span>' : '');
                 box.appendChild(d);
@@ -3159,7 +3160,7 @@ window.alert = function(msg){
             .then(det => { _mediaDone.add(key); _mediaData.set(key, det); dtPreloadImg(det.backdrop_path || det.poster_path); return { det: det, vid: det.videos || { results: [] }, crd: det.credits || { cast: [] } }; });
         pr.catch(() => _mediaCache.delete(key));
         _mediaCache.set(key, pr);
-        if (_mediaCache.size > 40) _mediaCache.delete(_mediaCache.keys().next().value);
+        if (_mediaCache.size > 150) _mediaCache.delete(_mediaCache.keys().next().value);
         return pr;
     }
     // آخر بطاقة ضغطها المستخدم (نعرض صورتها فوراً قبل وصول البيانات)
@@ -3222,13 +3223,47 @@ window.alert = function(msg){
         if (!_lc0) $('details-modal').classList.add('dt-titlewait');
     }
 
+    // تحميل مسبق للبوسترات الظاهرة على الشاشة حتى تفتح فوراً (3 بنفس الوقت كحد أقصى)
+    (function () {
+        const queue = [], done = new Set();
+        let busy = 0;
+        const info = c => c.dataset.pre ? c.dataset.pre.split(':') : (((c.getAttribute('onclick') || '').match(/openMedia\(\s*'?(\d+)'?\s*,\s*'(movie|tv)'/) || []).slice(1).reverse());
+        function pump() {
+            while (busy < 5 && queue.length) {
+                const c = queue.pop(), [type, id] = info(c), key = type + ':' + id;
+                if (!c.dataset.vis || !id || done.has(key)) continue;
+                done.add(key); busy++;
+                dtFetchMedia(id, type).then(() => dtReady(id, type), () => done.delete(key)).finally(() => { busy--; pump(); });
+            }
+        }
+        const io = new IntersectionObserver(list => {
+            list.forEach(e => {
+                if (e.isIntersecting) { e.target.dataset.vis = '1'; setTimeout(() => { if (e.target.dataset.vis) { queue.push(e.target); pump(); } }, 50); }
+                else delete e.target.dataset.vis;
+            });
+        });
+        const seen = new WeakSet();
+        let t = 0;
+        const scan = () => { t = 0; document.querySelectorAll('.movie-card, .dt-poster, .hero-btn-info').forEach(c => { if (!seen.has(c)) { seen.add(c); io.observe(c); } }); };
+        new MutationObserver(() => { if (!t) t = setTimeout(scan, 300); }).observe(document.body, { childList: true, subtree: true });
+        scan();
+    })();
+
     window._openTok = 0;
     window._dtStack = []; window._dtCur = null; window._dtRestore = 0; window._zoomSrc = null; window._dtGhost = null; window._dtDmAnim = null; window._dtCloseFinish = null;
 
     /* ══════════ حركة Apple TV: البوستر يكبر من مكانه (transform + opacity فقط) ══════════ */
     const DT_EASE = 'cubic-bezier(.32,.72,0,1)';
+    const DT_OPEN_D = 560, DT_CLOSE_D = 400;   // مدة الفتح والإغلاق (ms)
+    let _dtIntroT = 0;
+    function dtIntro(dm, delay) {   // ظهور تدريجي متتابع للمحتوى فوق البوستر
+        clearTimeout(_dtIntroT);
+        dm.classList.remove('dt-intro'); dm.style.setProperty('--dtd', delay + 'ms');
+        void dm.offsetWidth; dm.classList.add('dt-intro');
+        _dtIntroT = setTimeout(() => dm.classList.remove('dt-intro'), delay + 1700);
+    }
     const DT_GIMG = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%;display:block';
-    function dtStageH() { return Math.max(560, Math.round(window.innerHeight * 0.84)); }
+    function dtStageH() { return Math.max(560, Math.round(window.innerHeight)); }   // البوستر بطول الشاشة كاملة
     function dtZoomGeom(r) {
         const vw = window.innerWidth, Hs = dtStageH();
         const S = Math.max(vw / r.width, Hs / r.height);
@@ -3294,11 +3329,11 @@ window.alert = function(msg){
                 if (hero.getAttribute('src') !== u) { hero.src = u; hero.style.opacity = '1'; try { if (hero.decode) await hero.decode(); } catch (e) {} }
             }
             if (tok !== window._openTok) return;
-            dtGhostFade(Math.max(0, D * 0.6 - (performance.now() - (window._dtGhostT0 || 0))), 110);
+            dtGhostFade(Math.max(0, D * 0.8 - (performance.now() - (window._dtGhostT0 || 0))), 170);
         });
     }
     function dtFadeIn(dm, D) {
-        const a = dm.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.round(D * 0.45), easing: 'ease-out', fill: 'forwards' });
+        const a = dm.animate([{ opacity: 0 }, { opacity: 1 }], { duration: Math.round(D * 0.5), easing: 'ease-out', fill: 'forwards' });
         window._dtDmAnim = a;
         a.onfinish = () => { dm.style.opacity = ''; try { a.cancel(); } catch (e) {} if (window._dtDmAnim === a) window._dtDmAnim = null; };
     }
@@ -3315,7 +3350,7 @@ window.alert = function(msg){
         const r = src.el.getBoundingClientRect();
         if (r.width < 30 || r.bottom < 40 || r.top > window.innerHeight - 40 || r.right < 0 || r.left > window.innerWidth) return false;
         dtKillGhost();
-        const g = dtZoomGeom(r), D = 210;
+        const g = dtZoomGeom(r), D = DT_CLOSE_D;
         const o = dtMakeGhost(hero.currentSrc || hero.src, g), gh = o.gh, im = o.im;
         const st0 = 'translate3d(' + g.x + 'px,' + g.y + 'px,0) scale(' + (1 / g.S) + ')';
         const en = 'translate3d(' + g.tx + 'px,' + g.ty + 'px,0) scale(1)';
@@ -3344,9 +3379,37 @@ window.alert = function(msg){
         return true;
     }
 
+    // نجهّز البيانات وشعار الاسم والصورة قبل الانزلاق (بحد أقصى 1.5 ثانية)
+    const _readyKeys = new Set();
+    function dtReady(id, type) {
+        const load = dtFetchMedia(id, type).then(({ det }) => {
+            const logos = (det.images && det.images.logos) || [];
+            const lg = logos.find(l => l.iso_639_1 === 'ar') || logos.find(l => l.iso_639_1 === 'en') || logos[0];
+            const logo = lg && new Promise(r => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = im.onerror = r; im.src = 'https://image.tmdb.org/t/p/w500' + lg.file_path; });
+            return Promise.all([logo, dtHi(det.backdrop_path || det.poster_path)]).then(() => _readyKeys.add(type + ':' + id));
+        });
+        return Promise.race([load.catch(() => {}), new Promise(r => setTimeout(r, 100))]);
+    }
+    // الصفحة تبقى خارج الشاشة حتى يظهر الاسم وتكتمل الصور، ثم تنزلق كاملة
+    function dtHold(dm, tok) {
+        if (!dm.classList.contains('modal-ios-enter')) return;
+        dm.classList.add('dt-hold');
+        const t0 = performance.now();
+        const check = () => {
+            if (tok !== window._openTok) return;
+            const imgs = ['m-bgimg', 'm-logo'].map(i => document.getElementById(i));
+            const ready = !dm.classList.contains('dt-titlewait') && !dm.classList.contains('dt-wait') && imgs.every(i => !i || !i.getAttribute('src') || i.complete);
+            if (ready || performance.now() - t0 > 80) requestAnimationFrame(() => dm.classList.remove('dt-hold'));
+            else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+    }
+
     async function openMedia(id, type, isBack) {
         if (window._dtCloseFinish) window._dtCloseFinish();
         const tok = ++window._openTok;
+        document.getElementById('details-modal').classList.remove('dt-hold');
+        if (!isBack && !_readyKeys.has(type + ':' + id)) { await dtReady(id, type); if (tok !== window._openTok) return; }
         if (!isBack) { window._dtBackUntil = 0; window._dtBackY = null; window._dtRestoreX = null; window._dtRestore = 0; }
         const dm = document.getElementById('details-modal');
         const visible = !dm.classList.contains('hidden') && !dm.classList.contains('modal-ios-exit');
@@ -3361,15 +3424,15 @@ window.alert = function(msg){
         dm.style.setProperty('--dt-h', dtStageH() + 'px');
 
         const tap = window._tap; window._tap = null;
-        const fresh = !!(tap && tap.el && (performance.now() - tap.t) < 1500);
+        const fresh = !!(tap && tap.el && (performance.now() - tap.t) < 3500);
         const rect = (fresh && !isBack && tap.el.isConnected) ? tap.el.getBoundingClientRect() : null;
         const reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-        const zoom = !!(rect && rect.width > 30 && rect.height > 40 && tap.img && !reduced);
+        const zoom = false;   // الفتح بانزلاق من اليسار بدل تكبير البوستر
         if (!isBack) window._zoomSrc = zoom ? { el: tap.el, key: type + ':' + id } : null;
         const mode = (_fromActor && visible) ? 'actor' : (visible ? 'chain' : 'fresh');
 
         if (zoom) {
-            const D = 230;
+            const D = DT_OPEN_D;
             window._dtOpenAt = performance.now() + 40;
             dtZoomOpen(tap.img, rect, D);
             // نبدأ حركة البوستر أولاً، وبعدها نجهّز الصفحة تحته (حتى ما يتأخر أول إطار)
@@ -3401,13 +3464,19 @@ window.alert = function(msg){
                 dm.style.zIndex = (parseInt(_amod.style.zIndex) || 5002) + 1;
                 dm.classList.remove('modal-ios-enter', 'modal-ios-exit'); void dm.offsetWidth;
                 dm.classList.add('modal-ios-enter');
-                setTimeout(() => { if (_amod && window._openTok === tok) { _amod._sy = _amod.scrollTop; _amod.classList.add('hidden'); _amod.classList.remove('modal-ios-enter', 'modal-ios-exit'); } }, 480);
+                setTimeout(() => { if (_amod && window._openTok === tok) { _amod._sy = _amod.scrollTop; _amod.classList.add('hidden'); _amod.classList.remove('modal-ios-enter', 'modal-ios-exit'); } }, 2000);
             } else if (_fromActor && visible) {
                 dm.classList.remove('modal-ios-enter'); void dm.offsetWidth;
+            } else if (visible && !isBack) {
+                // بوستر من داخل صفحة التفاصيل (أعمال مشابهة): نعيد نفس الحركة
+                dm.classList.remove('modal-ios-enter', 'modal-ios-exit'); void dm.offsetWidth;
+                dm.classList.add('modal-ios-enter');
             } else {
                 openModalWithAnim('details-modal');
             }
         }
+        
+        if (!isBack) dtHold(dm, tok);
         try { await dtLoadMedia(id, type, tok); } catch (e) { console.error(e); }
     }
 
@@ -3501,6 +3570,8 @@ window.alert = function(msg){
             const pill = document.createElement('div');
             pill.className = 'dt-cast';
             pill.onclick = () => openActor(a.id, a.name);
+            pill.dataset.actor = a.id;
+            _actorIO.observe(pill);
             pill.innerHTML =
                 '<img loading="lazy" src="https://image.tmdb.org/t/p/w185' + a.profile_path + '" alt="">' +
                 '<b>' + a.name + '</b>' +
@@ -3656,6 +3727,16 @@ window.alert = function(msg){
         openModalWithAnim('actor-modal');
         if (cached) return;
         try {
+            const html = await loadActor(id);
+            if (my === window._actorTok) box.innerHTML = html;
+        } catch (e) { if (my === window._actorTok) box.innerHTML = ''; }
+    }
+
+    const _actorLoads = new Map();
+    function loadActor(id) {
+        if (_actorCache.has(id)) return Promise.resolve(_actorCache.get(id));
+        if (_actorLoads.has(id)) return _actorLoads.get(id);
+        const p = (async () => {
             const r = await fetch('https://api.themoviedb.org/3/person/' + id + '/combined_credits?api_key=' + API_KEY + '&language=ar-SA');
             const d = await r.json();
             const BAD_GENRES = [10767, 10763, 10764, 10762];
@@ -3677,9 +3758,17 @@ window.alert = function(msg){
                 '</div>';
             }).join('');
             _actorCache.set(id, html);
-            if (my === window._actorTok) box.innerHTML = html;
-        } catch (e) { if (my === window._actorTok) box.innerHTML = ''; }
+            (html.match(/https:[^"]+\.(jpg|png)/g) || []).slice(0, 6).forEach(u => { new Image().src = u; });
+            return html;
+        })();
+        _actorLoads.set(id, p);
+        p.finally(() => _actorLoads.delete(id)).catch(() => {});
+        return p;
     }
+    // نحمّل أعمال الفنان أول ما تظهر صورته على الشاشة
+    const _actorIO = new IntersectionObserver(list => list.forEach(e => {
+        if (e.isIntersecting) { _actorIO.unobserve(e.target); loadActor(+e.target.dataset.actor).catch(() => {}); }
+    }));
 
     function setupListButton(key, id, item, type) {
         const btn = document.getElementById(id);
@@ -3821,7 +3910,7 @@ window.alert = function(msg){
                         dm.classList.remove('modal-ios-enter');
                         dm.style.zIndex = 5002; am.style.zIndex = 5003;
                         window._dtRestore = 0;
-                    }, 190);
+                    }, 430);
                     return;
                 }
                 openMedia(prev.id, prev.type, true);
@@ -3840,7 +3929,7 @@ window.alert = function(msg){
             el.classList.add('hidden');
             el.classList.remove('modal-ios-exit');
             if (!document.querySelector('.modal-screen:not(.hidden)')) document.body.style.overflow = 'auto';
-        }, 170);
+        }, el.id === 'details-modal' ? 430 : 170);
         if (id === 'details-modal') {
             setTimeout(dtResetScroll, 300);
             try { sessionStorage.removeItem('alkabir_open_media'); } catch (e) {}
@@ -3871,9 +3960,10 @@ window.alert = function(msg){
         // كل شي بنفس الإطار: نرجّع المكان ونحدّث الهيرو قبل أول رسم (بدون fade ولا قفزات)
         const y = window._homeScrollY || 0;
         window.scrollTo(0, y);
-        dtRefreshHero();
-        requestAnimationFrame(() => { window.scrollTo(0, y); dtRefreshHero(); });
-        setTimeout(dtRefreshHero, 140);
+        const hp = document.getElementById('home-page');
+        hp.querySelectorAll('.rv-go').forEach(el => el.classList.remove('rv', 'rv-go'));   // لا نعيد حركة ظهور البطاقات
+        hp.classList.add('quick-back');
+        setTimeout(dtRefreshHero, 170);
     }
 
     /* ══════════════════════════════
@@ -4274,7 +4364,7 @@ window.alert = function(msg){
         }, 2000);
     })();
 
-    window.onload = function () {
+    document.addEventListener('DOMContentLoaded', function () {
         let savedM = null, savedP = null;
         try {
             savedM = JSON.parse(sessionStorage.getItem('alkabir_open_media') || 'null');
@@ -4310,7 +4400,7 @@ window.alert = function(msg){
             setTimeout(drop, 150);
         };
         Promise.resolve(init()).then(restore, restore);
-    };
+    });
 </script>
 
 <script>
@@ -4766,5 +4856,31 @@ window.alert = function(msg){
 </script>
 <!-- =================== END ACCOUNT + CLOUD SYNC =================== -->
 
+
+<style id="apple-open-v2">
+/* ═══ فتح التفاصيل: أبطأ، بوستر بطول الشاشة، وظهور تدريجي مثل Apple TV ═══ */
+#details-modal .dt-stage{min-height:var(--dt-h,100dvh);padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+#details-modal .dt-cover img{object-position:50% 16%}
+#details-modal .dt-cover::after{background:linear-gradient(180deg,rgba(0,0,0,.38) 0,rgba(0,0,0,0) 17%,rgba(0,0,0,0) 38%,rgba(0,0,0,.4) 58%,rgba(0,0,0,.78) 80%,var(--tint) 100%)!important}
+@keyframes dtSlideIn{from{opacity:0;transform:translate3d(-100%,0,0);border-radius:0 38px 38px 0}85%{border-radius:0 38px 38px 0}to{opacity:1;transform:translate3d(0,0,0);border-radius:0}}
+@keyframes dtSlideOut{from{opacity:1;transform:translate3d(0,0,0);border-radius:0}15%{border-radius:0 38px 38px 0}to{opacity:0;transform:translate3d(-100%,0,0);border-radius:0 38px 38px 0}}
+#details-modal.modal-ios-enter{animation:dtSlideIn .28s cubic-bezier(.32,.72,0,1) both!important;will-change:transform,opacity;box-shadow:18px 0 40px rgba(0,0,0,.55)}
+#details-modal.modal-ios-exit{animation:dtSlideOut .42s cubic-bezier(.32,.72,0,1) both!important;pointer-events:none;box-shadow:18px 0 40px rgba(0,0,0,.55)}
+@keyframes dtRise{from{opacity:0;transform:translate3d(0,26px,0)}to{opacity:1;transform:none}}
+@keyframes dtFadeV2{from{opacity:0}to{opacity:1}}
+#details-modal.dt-intro .dt-topbar{animation:dtFadeV2 .6s ease-out var(--dtd,200ms) both}
+#details-modal.dt-intro .dt-head{animation:dtRise .8s cubic-bezier(.16,1,.3,1) var(--dtd,200ms) both}
+#details-modal.dt-intro .dt-info{animation:dtRise .8s cubic-bezier(.16,1,.3,1) calc(var(--dtd,200ms) + 120ms) both}
+#details-modal.dt-intro .dt-body{animation:dtRise .9s cubic-bezier(.16,1,.3,1) calc(var(--dtd,200ms) + 260ms) both}
+@media (prefers-reduced-motion:reduce){
+  #details-modal.dt-intro .dt-topbar,#details-modal.dt-intro .dt-head,#details-modal.dt-intro .dt-info,#details-modal.dt-intro .dt-body{animation:none!important}
+}
+#details-modal.modal-ios-enter.dt-hold{animation-play-state:paused!important}
+#details-modal.dt-hold .dt-head>*{transition:none!important}
+#actor-modal.modal-ios-enter{animation:dtFadeV2 .12s ease-out both!important}
+.dt-cast{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#home-page.quick-back:not(.hidden){animation:dtFadeV2 .15s linear both!important}
+#header-back-btn,.movie-card,.dt-poster,.hero-btn-info,.nav-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+</style>
 </body>
 </html>
